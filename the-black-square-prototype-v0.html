@@ -132,7 +132,7 @@ try{
   ["sector-asset-observations-2026-12","2026-12-10-r4","2026-12",159,60,153,6,{not_sampled:142,audited_pass:17}]
  ];
  if(!Array.isArray(DATA.sourceDatasets)||DATA.sourceDatasets.length!==3)throw new Error("expected three source dataset manifests");
- const expectedBlobs=["b828a3050435c4e4247be77ca58b08b07d5db05f","d388e60a11e7b20fc92def06da7fee04806b2ce3","b749e8fb5aae4f9d2f82482c87ce3136456c2bea","2820aa69fb1030e78448a382337cacb0939a8c3b"];
+ const expectedBlobs=["b828a3050435c4e4247be77ca58b08b07d5db05f","d388e60a11e7b20fc92def06a56956303fd48302","b749e8fb5aae4f9d2f82482c87ce3136456c2bea","2820aa69fb1030e78448a382337cacb0939a8c3b"];
  if(JSON.stringify(DATA.sourceBlobSHAs)!==JSON.stringify(expectedBlobs))throw new Error("pinned source blob SHA mismatch");
  specs.forEach((s,i)=>{
   const d=DATA.sourceDatasets[i],rows=O.filter(o=>o.sourceMonth===s[2]),n=rows.length;
