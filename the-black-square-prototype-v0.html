@@ -8,6 +8,8 @@
 body{font-family:Arial,Helvetica,sans-serif}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:#000 url("assets/black_square.png") center / cover no-repeat}
 #field{position:fixed;inset:0;z-index:1;display:grid;gap:var(--gap);place-content:center;overflow:hidden;outline:none}
+#provenance{position:fixed;z-index:2;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));color:#fff;font:11px/1.2 Arial,Helvetica,sans-serif;letter-spacing:.035em;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000}
+@media(orientation:landscape){#provenance{left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));font-size:10px}}
 .mark{display:block;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:rgb(11 11 11 / .3);box-shadow:inset 0 0 0 1px rgb(245 243 238 / .42);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mark.red{background:rgb(165 31 53 / .3)}.mark:focus-visible{outline:2px solid var(--paper);outline-offset:-3px;box-shadow:inset 0 0 0 2px var(--ink);z-index:1}
 #popup-layer{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);background:#0002}
@@ -22,6 +24,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 @media(prefers-reduced-motion:no-preference){#popup{animation:appear .12s ease-out}}@keyframes appear{from{transform:scale(.94);opacity:.6}to{transform:scale(1);opacity:1}}
 </style></head><body>
 <main id="field" role="grid" tabindex="0" aria-label="The Black Square. 1,825 selectable marks. Use arrow keys to move and Enter to open a record."></main>
+<div id="provenance" aria-label="Artwork attribution">Kazimir Malevich, Black Square, 1915.</div>
 <div id="popup-layer" hidden><section id="popup" role="dialog" aria-modal="true" aria-label="Selected source record">
 <button id="close" type="button" aria-label="Close">×</button><div id="popup-number"></div><div id="popup-kind"></div><div id="popup-id"></div><div id="popup-detail"></div><a id="popup-source" hidden target="_blank" rel="noopener noreferrer"></a>
 </section></div>
