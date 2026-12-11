@@ -59,6 +59,9 @@ header{padding:14px var(--m) 10px;max-width:1500px;margin:0 auto}
 .quick-lookup input{width:7.5em;font-variant-numeric:tabular-nums}
 .quick-lookup button{cursor:pointer}
 .quick-lookup input:focus-visible,.quick-lookup button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.raw{margin:12px 0 0;border-top:1px solid var(--rule);padding-top:7px}
+.raw summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.raw pre{max-height:36dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px 0}
 .split #wrap{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;height:100dvh;max-width:none;column-gap:0}
 .split #fieldPane{display:contents}
 .split header{grid-column:2;grid-row:1;padding:10px 16px 6px;max-width:none}
@@ -129,10 +132,15 @@ try{
   ["sector-asset-observations-2026-12","2026-12-10-r4","2026-12",159,60,153,6,{not_sampled:142,audited_pass:17}]
  ];
  if(!Array.isArray(DATA.sourceDatasets)||DATA.sourceDatasets.length!==3)throw new Error("expected three source dataset manifests");
+ const expectedBlobs=["b828a3050435c4e4247be77ca58b08b07d5db05f","d388e60a11e7b20fc92def06da7fee04806b2ce3","b749e8fb5aae4f9d2f82482c87ce3136456c2bea","2820aa69fb1030e78448a382337cacb0939a8c3b"];
+ if(JSON.stringify(DATA.sourceBlobSHAs)!==JSON.stringify(expectedBlobs))throw new Error("pinned source blob SHA mismatch");
  specs.forEach((s,i)=>{
-  const d=DATA.sourceDatasets[i],n=O.filter(o=>o.sourceMonth===s[2]).length;
+  const d=DATA.sourceDatasets[i],rows=O.filter(o=>o.sourceMonth===s[2]),n=rows.length;
   if(!d||d.dataset_id!==s[0]||d.dataset_version!==s[1]||d.month!==s[2]||d.dataset_type!=="infrastructure_observations"||d.generated_on!=="2026-12-10")throw new Error("dataset identity/version/month mismatch: "+s[2]);
   if(d.counts.observations!==s[3]||d.counts.entries_represented!==s[4]||d.counts.approved!==s[5]||d.counts.review!==s[6]||n!==s[3])throw new Error("declared counts mismatch: "+s[2]);
+  if(new Set(rows.map(o=>o.entry)).size!==s[4]||rows.filter(o=>o.review==="approved").length!==s[5]||rows.filter(o=>o.review!=="approved").length!==s[6])throw new Error("per-month record counts mismatch: "+s[2]);
+  const monthQC={};rows.forEach(o=>monthQC[o.qc]=(monthQC[o.qc]||0)+1);
+  if(JSON.stringify(monthQC)!==JSON.stringify(s[7]))throw new Error("QC record distribution mismatch: "+s[2]);
   if(JSON.stringify(d.counts.qc_status)!==JSON.stringify(s[7]))throw new Error("QC manifest mismatch: "+s[2]);
  });
  if(O.length!==1250)throw new Error("expected 1,250 observations, found "+O.length);
@@ -145,8 +153,11 @@ try{
  const fd=DATA.fatalityDataset;
  if(!fd||fd.dataset_id!=="fatality-register-current-2026-12-10"||fd.dataset_version!=="current-2026-12-10-r2"||fd.generated_on!=="2026-12-10"||fd.dataset_type!=="current_fatality_register_input")throw new Error("fatality dataset identity/version mismatch");
  if(fd.source_snapshot.incident_count!==247||fd.source_snapshot.documented_deaths!==575||fd.source_snapshot.source_records!==761||fd.source_snapshot.revision_records!==324)throw new Error("fatality source-snapshot manifest mismatch");
+ if(fd.public_minimum_accounting.value!==525||fd.public_minimum_accounting.as_of!=="2026-12-10")throw new Error("public-minimum accounting manifest mismatch");
  if(I.length!==247||new Set(I.map(x=>x.id)).size!==I.length)throw new Error("expected 247 unique incident records");
  if(I.some(x=>!x.rawSourceRecord||x.rawSourceRecord.incident_id!==x.id||x.rawSourceRecord.documented_deaths!==x.deaths))throw new Error("fatality raw-record mapping mismatch");
+ const sourceN=I.reduce((n,x)=>n+(x.rawSourceRecord.sources||[]).length,0),revisionN=I.reduce((n,x)=>n+(x.rawSourceRecord.revision_history||[]).length,0);
+ if(sourceN!==761||revisionN!==324)throw new Error("fatality source/revision record counts mismatch");
  const deaths=I.reduce((a,x)=>a+x.deaths,0);
  if(deaths!==575||deaths!==DATA.meas.ledger||deaths!==fd.measures.current_ledger_toll||deaths!==fd.measures.accepted_incident_contribution)throw new Error("documented death totals mismatch");
  if(fd.measures.public_minimum!==525||fd.measures.public_minimum_as_of!=="2026-12-10"||DATA.meas.pm!==525)throw new Error("public minimum snapshot mismatch");
@@ -230,6 +241,7 @@ function render(n){
   h+=row("Chronology entry",'<span style="font:12.5px ui-monospace,Menlo,monospace;word-break:break-all">'+esc(o.entry)+'</span>');
   if(o.notes)h+='<p class="note">'+esc(o.notes)+'</p>';
   if(o.urls&&o.urls.length)h+='<ul class="srcs">'+o.urls.map(u=>'<li><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u.replace(/^https?:\/\//,"").slice(0,70))+'</a></li>').join("")+'</ul>';
+  h+='<details class="raw"><summary>Complete source record</summary><pre>'+esc(JSON.stringify(o.rawSourceRecord,null,2))+'</pre></details>';
   h+='<p style="color:var(--grey);font-size:12.5px;margin:10px 0 0">An observation is a statement in a source about a place or asset. It is not a count of damaged sites, and the record carries no date of its own.</p>';
  }else{const u=x.u,c=u.inc;
   h+='<p class="eyebrow u"><b>Death-accounting unit, derived</b> · field no. '+fmt(n+1)+' of 1,825</p><p class="sid">'+esc(c.id)+' · unit '+u.k+' of '+u.n+'</p>';
@@ -242,6 +254,7 @@ function render(n){
   h+=row("Last verified",esc(dstr(c.verified)));
   h+=row("Public minimum",esc(PMS[c.pm]||nice(c.pm)));
   if(c.src&&c.src.length)h+='<ul class="srcs">'+c.src.map(s=>'<li>'+esc(s.pub||"source")+(s.type?' <span style="color:var(--grey)">('+esc(nice(s.type))+')</span>':'')+' · <a href="'+esc(s.url)+'" target="_blank" rel="noopener">link</a></li>').join("")+'</ul>';
+  h+='<details class="raw"><summary>Complete incident source record</summary><pre>'+esc(JSON.stringify(c.rawSourceRecord,null,2))+'</pre></details>';
  }
  h+='</div>';p.innerHTML=h;p.hidden=false;
  $("#bPrev").onclick=()=>go(n-1);$("#bNext").onclick=()=>go(n+1);$("#bClose").onclick=close;
