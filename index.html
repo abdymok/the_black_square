@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b"><title>The Black Square</title>
-<meta name="description" content="An artwork of 1,825 selectable marks. Black marks are source observations from an infrastructure chronology; red marks are deaths in a working ledger. Positions are shuffled on every load.">
+<meta name="description" content="An artwork of 1,825 selectable marks. Black marks are source observations from an infrastructure chronology; red marks are deaths in a working ledger. Positions are shuffled. The seed in the URL preserves this arrangement.">
 <meta property="og:type" content="website"><meta property="og:title" content="The Black Square">
 <meta property="og:description" content="1,825 selectable marks: 1,250 source observations and 575 documented deaths. Positions are shuffled on every load.">
 <meta name="twitter:card" content="summary">
@@ -12,13 +12,13 @@
 body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 
 #field{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:1;display:grid;gap:var(--gap);place-content:center;overflow:hidden}
-.mark{display:block;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:rgb(11 11 11 / .3);box-shadow:inset 1px 1px 0 rgb(245 243 238 / .18);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.mark.red{background:rgb(165 31 53 / .3)}
+.mark{display:block;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:#292929;box-shadow:inset 1px 1px 0 rgb(245 243 238 / .14);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mark.red{background:#801827}
 .mark:focus-visible{outline:2px solid var(--paper);outline-offset:-3px;box-shadow:inset 0 0 0 2px var(--ink);z-index:1}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #fail{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:9;margin:0;padding:12px 16px;font:14px/1.4 Arial,Helvetica,sans-serif;color:var(--paper);background:var(--red)}
 #fail[hidden]{display:none}
-#popup-layer{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+#popup-layer{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:rgb(0 0 0 / .76)}
 #popup-layer[hidden]{display:none}
 #popup{position:relative;width:min(100%,440px);max-height:100%;overflow:auto;padding:20px 20px 18px;background:var(--ink);color:var(--paper);text-align:left;outline:1px solid rgb(245 243 238 / .22);outline-offset:-1px}
 #popup.red{background:var(--red);outline-color:rgb(245 243 238 / .35)}
@@ -33,9 +33,13 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 #popup-body ul{margin:0 0 10px;padding:0;list-style:none}
 #popup-body li{margin:0 0 6px;font:13px/1.4 Arial,Helvetica,sans-serif;overflow-wrap:anywhere}
 #popup a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-#popup-note{margin:12px 0 0;padding-top:10px;border-top:1px solid rgb(245 243 238 / .28);font:12px/1.4 Arial,Helvetica,sans-serif;opacity:.88}
+#popup-note{margin:8px 0 0;padding-top:8px;border-top:1px solid rgb(245 243 238 / .28);font:11px/1.35 Arial,Helvetica,sans-serif;opacity:.82}
+.record-note{margin:0 0 10px;font:13px/1.4 Arial,Helvetica,sans-serif}
+.record-note summary{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.record-note p{margin:7px 0 0;overflow-wrap:anywhere}
 #close{position:absolute;top:2px;right:4px;width:44px;height:44px;border:0;padding:0;background:transparent;color:inherit;font:24px/1 Arial,sans-serif;cursor:pointer}
 #close:focus-visible,#popup a:focus-visible,#popup-body:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+@media(max-width:480px){#popup{padding:16px 16px 14px}.lead{font-size:14px}.meta{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){#popup{animation:appear .12s ease-out}}@keyframes appear{from{transform:scale(.97);opacity:.6}to{transform:scale(1);opacity:1}}
 </style></head><body>
 <main id="field" role="group" aria-describedby="field-desc"></main>
@@ -73,8 +77,17 @@ try{
 
 const nice=s=>String(s==null?"":s).replace(/_/g," ");
 const fmt=n=>n.toLocaleString("en-US");
-const NOTE_OBS="Black: one of "+fmt(OBS)+" source observations about infrastructure. These are records, not a count of damaged sites; some repeat an event or are context only. Positions are shuffled on every load and carry no meaning.";
-const NOTE_UNIT="Red: one of "+fmt(UNITS)+" deaths in the working ledger. The public minimum (525 on 2026-12-10) is a separate measure. Positions are shuffled on every load and carry no meaning.";
+const NOTE_OBS="Black: "+fmt(OBS)+" source observations. They are records, not a count of damaged sites. The seed in the URL preserves the arrangement.";
+const NOTE_UNIT="Red: "+fmt(UNITS)+" deaths in the working ledger. The public minimum (525 on 2026-12-10) is a separate measure. The seed in the URL preserves the arrangement.";
+function publicNote(value){
+  const blocked=/(?:\\bnull\\b|`|independent\\s+(?:qc|quality)|\\bqc\\b|\\bseed\\b|\\bsample audit\\b|\\basset type\\b|\\bservice_affected\\b|\\bphysically_damaged\\b|sector\\/asset assignment|observation role rechecked)/i;
+  return String(value||"").split(/(?<=[.!?])\\s+/).filter(part=>part.trim()&&!blocked.test(part)).join(" ").trim();
+}
+function addRecordNote(parent,value){
+  const clean=publicNote(value);if(!clean)return;
+  if(clean.length>190){const d=add(parent,"details","record-note");add(d,"summary",null,"Record note");add(d,"p","meta",clean)}
+  else add(parent,"p","meta","Record note: "+clean);
+}
 $("field-desc").textContent=fmt(TOTAL)+" selectable marks. "+NOTE_OBS+" "+NOTE_UNIT+" Use arrow keys to move between marks and Enter to open a record.";
 field.setAttribute("aria-label","The Black Square, "+fmt(TOTAL)+" marks");
 
@@ -144,7 +157,7 @@ function render(n){
     add(bodyEl,"p","meta",[obsDate(o),nice(o.role),(o.sectors||[]).map(nice).join(", "),o.geo].filter(Boolean).join(" · "));
     if(o.attr)add(bodyEl,"p","meta","Attributed to: "+o.attr);
     add(bodyEl,"p","meta","Review: "+nice(o.review)+" · Audit: "+(QC[o.qc]||nice(o.qc)));
-    if(o.notes)add(bodyEl,"p","meta",(o.review!=="approved"?"Review note: ":"Record note: ")+o.notes);
+    if(o.notes)addRecordNote(bodyEl,o.notes);
     links(bodyEl,(o.urls||[]).map((u,i)=>({url:u,text:(o.urls.length>1?"Source "+(i+1)+": ":"Source: ")+host(u)})));
     add(bodyEl,"p","ident",o.id);
     noteEl.textContent=NOTE_OBS;
