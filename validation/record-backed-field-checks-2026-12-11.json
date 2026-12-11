@@ -1,0 +1,44 @@
+{
+  "report_id": "the-black-square-record-backed-field-2026-12-11",
+  "source_snapshot": {
+    "repository": "abdymok/the-ladder",
+    "ref": "b255913",
+    "blob_shas": [
+      "b828a3050435c4e4247be77ca58b08b07d5db05f",
+      "d388e60a11e7b20fc92def06a56956303fd48302",
+      "b749e8fb5aae4f9d2f82482c87ce3136456c2bea",
+      "2820aa69fb1030e78448a382337cacb0939a8c3b"
+    ]
+  },
+  "implementation_base": {
+    "repository": "abdymok/the_black_square",
+    "branch": "main",
+    "commit": "1b6a0b679e232492708d5a8bb60c1a94d950ba4c"
+  },
+  "counts": {
+    "source_observations": 1250,
+    "derived_death_accounting_units": 575,
+    "total_marks": 1825,
+    "incidents": 247,
+    "chronology_entries": 432,
+    "review_observations": 16,
+    "fatality_sources": 761,
+    "fatality_revisions": 324
+  },
+  "identity_rules": {
+    "observation": "observation_id, original October-November-December source-array order",
+    "derived_unit": "incident_id plus ordinal within incident; no victim-level identity"
+  },
+  "validation": {
+    "source_snapshot_manifest": "PASS",
+    "observation_identity_and_raw_mapping": "PASS",
+    "monthly_counts_and_qc": "PASS",
+    "fatality_identity_and_raw_mapping": "PASS",
+    "fatality_sources_and_revisions": "PASS",
+    "death_total_and_public_minimum_separation": "PASS",
+    "derived_unit_expansion": "PASS",
+    "unique_1825_mark_keys": "PASS"
+  },
+  "browser_testing": "not performed; desktop and iPhone 11 review required",
+  "deployment": "not performed"
+}
