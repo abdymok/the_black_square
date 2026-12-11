@@ -6,8 +6,8 @@
 :root{color-scheme:light;--paper:#f5f3ee;--ink:#0b0b0b;--red:#a51f35;--gap:1px}
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
 body{font-family:Arial,Helvetica,sans-serif}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:#000 url("assets/black_square.avif") center / cover no-repeat}
-#field{position:fixed;inset:0 0 42px;z-index:1;display:grid;gap:var(--gap);place-content:center;overflow:hidden;outline:none}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:#000 url("assets/black_square.png") center / cover no-repeat}
+#field{position:fixed;inset:0;z-index:1;display:grid;gap:var(--gap);place-content:center;overflow:hidden;outline:none}
 .mark{display:block;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:rgb(11 11 11 / .3);box-shadow:inset 1px 1px 0 rgb(245 243 238 / .18);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mark.red{background:rgb(165 31 53 / .3)}.mark:focus-visible{outline:2px solid var(--paper);outline-offset:-3px;box-shadow:inset 0 0 0 2px var(--ink);z-index:1}
 #popup-layer{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);background:#0002}
@@ -22,7 +22,6 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 #caption{position:fixed;z-index:2;left:50%;bottom:24px;transform:translateX(-50%);width:calc(100% - 16px);max-width:900px;color:#fff;font:10px/1.15 Arial,Helvetica,sans-serif;letter-spacing:.01em;white-space:normal;pointer-events:none;text-align:center;opacity:.94}#credit{position:fixed;z-index:2;left:50%;bottom:7px;transform:translateX(-50%);color:#fff;font:11px/1.2 Arial,Helvetica,sans-serif;letter-spacing:.025em;white-space:nowrap;pointer-events:none;text-align:center;opacity:.96}@media(prefers-reduced-motion:no-preference){#popup{animation:appear .12s ease-out}}@keyframes appear{from{transform:scale(.94);opacity:.6}to{transform:scale(1);opacity:1}}
 </style></head><body>
 <main id="field" role="grid" tabindex="0" aria-label="The Black Square. 1,825 selectable marks. Use arrow keys to move and Enter to open a record."></main>
-<div id="caption" title="The 575 derived units comprise 497 civilian deaths, 72 mixed non-combatant deaths, 4 emergency personnel, 1 security personnel and 1 unresolved case.">1,250 source observations (black) · 575 documented deaths across recorded scope (red) · register snapshot, 10 Dec 2026</div>
 <div id="credit" aria-label="Kazimir Malevich, Black Square, 1915">Kazimir Malevich, Black Square, 1915.</div>
 <div id="popup-layer" hidden><section id="popup" role="dialog" aria-modal="true" aria-label="Selected source record">
 <button id="close" type="button" aria-label="Close">×</button><div id="popup-number"></div><div id="popup-kind"></div><div id="popup-id"></div><div id="popup-detail"></div><div id="popup-sources"></div>
