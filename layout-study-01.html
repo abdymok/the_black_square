@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Black Square — layout study 01</title>
+<style>
+:root{color-scheme:light;--paper:#f5f3ee;--ink:#0b0b0b;--muted:#77736d;--rule:#cfcbc2;--red:#a51f35;--gap:3px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
+body{font:15px/1.4 Georgia,"Times New Roman",serif}
+button{font:inherit;color:inherit}
+header{padding:14px 18px 10px;border-bottom:1px solid var(--rule)}
+.kicker,.legend,.meta,.inspector,.foot{font-family:Arial,Helvetica,sans-serif}
+.kicker{font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 6px}
+h1{font-size:clamp(22px,3vw,34px);font-weight:400;line-height:1.05;margin:0 0 7px}
+.dek{font-size:14px;max-width:62em;margin:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:9px;font-size:11px}
+.legend span{display:flex;align-items:center;gap:6px}
+.swatch{width:9px;height:9px;background:var(--ink);display:inline-block}
+.swatch.red{background:var(--red)}
+#app{max-width:1600px;margin:0 auto}
+#workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:24px;align-items:start;padding:18px}
+#field-area{min-width:0}
+.section-label{font:10px/1.2 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+#field{display:grid;grid-template-columns:repeat(43,minmax(0,1fr));gap:var(--gap);width:min(100%,760px);margin:0 auto}
+.mark{display:block;aspect-ratio:1;background:var(--ink);border:0;padding:0;min-width:0;cursor:pointer;position:relative}
+.mark.red{background:var(--red)}
+.mark[aria-pressed=true]{outline:2px solid var(--paper);box-shadow:0 0 0 3px var(--ink);z-index:1}
+.mark.red[aria-pressed=true]{box-shadow:0 0 0 3px var(--red)}
+.mark:focus-visible{outline:2px solid var(--paper);box-shadow:0 0 0 4px var(--ink);z-index:2}
+#inspector{border-top:1px solid var(--ink);padding-top:10px;min-height:180px}
+.inspector .label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+.inspector h2{font:400 22px/1.15 Georgia,serif;margin:0 0 9px}
+.inspector p{font-size:12px;line-height:1.5;margin:0 0 8px}
+.number{font:12px/1.3 ui-monospace,Menlo,Consolas,monospace}
+.note{color:var(--muted)}
+.foot{font-size:10px;color:var(--muted);border-top:1px solid var(--rule);padding:9px 18px 16px}
+#mobile-groups{display:none}
+.group{margin:0 0 16px}
+.group .grid{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:var(--gap)}
+@media(max-width:899px){
+ #workspace{display:block;padding:12px 14px 20px}
+ #field{display:none}
+ #mobile-groups{display:block}
+ #inspector{position:fixed;z-index:4;left:0;right:0;bottom:0;max-height:39dvh;overflow:auto;background:var(--paper);padding:10px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--paper);border-top:1px solid var(--ink)}
+ .foot{padding-bottom:calc(39dvh + 16px)}
+ header{padding:12px 14px 9px}
+}
+@media(max-width:899px) and (orientation:landscape){
+ #workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);gap:16px;padding:10px 12px}
+ #inspector{position:static;max-height:none;min-height:0;box-shadow:none;padding:10px 0 0}
+ .foot{padding-bottom:14px}
+}
+@media(min-width:900px){
+ #inspector{position:sticky;top:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .mark{transition:background-color .08s linear,outline-color .08s linear}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <p class="kicker">The Black Square · layout study 01 · 11 December 2026</p>
+ <h1>1,825 marks. One field.</h1>
+ <p class="dek">A responsive composition study: 1,250 source infrastructure observations and 575 derived death-accounting units. The marks are positional placeholders here, not the live records.</p>
+ <div class="legend"><span><i class="swatch"></i>1,250 source observations</span><span><i class="swatch red"></i>575 derived accounting units</span></div>
+</header>
+<main id="workspace">
+ <section id="field-area" aria-label="Mark field">
+  <p class="section-label">The field · select a mark</p>
+  <div id="field" aria-label="All 1,825 marks"></div>
+  <div id="mobile-groups">
+   <section class="group"><p class="section-label">Source observations · 1,250</p><div class="grid" id="observations"></div></section>
+   <section class="group"><p class="section-label">Derived accounting units · 575</p><div class="grid" id="units"></div></section>
+  </div>
+ </section>
+ <aside id="inspector" class="inspector" aria-live="polite">
+  <p class="label">Inspector</p>
+  <h2 id="selected-title">No mark selected</h2>
+  <p id="selected-kind">Select any square to test the selection state and inspector relationship.</p>
+  <p class="note">This page tests only the visual arrangement and responsive behaviour. It contains no source records, identities, incident details or live links.</p>
+ </aside>
+</main>
+<footer class="foot">Layout study only. Desktop: one compact field. Phone portrait: two labelled blocks. Phone landscape: field and inspector side by side. Counts and categories match the current snapshot; positions are illustrative.</footer>
+</div>
+<script>
+(()=> {
+ const TOTAL=1825,OBS=1250,field=document.getElementById("field"),obs=document.getElementById("observations"),units=document.getElementById("units");
+ const title=document.getElementById("selected-title"),kind=document.getElementById("selected-kind");
+ let active=null;
+ function select(n,el){
+  if(active)active.setAttribute("aria-pressed","false");
+  active=el;active.setAttribute("aria-pressed","true");
+  title.textContent="Field no. "+String(n+1).padStart(4,"0");
+  kind.textContent=n<OBS?"Source infrastructure observation · black mark · placeholder only":"Derived death-accounting unit · red mark · placeholder only";
+ }
+ function make(n,parent,red){
+  const b=document.createElement("button");b.type="button";b.className="mark"+(red?" red":"");
+  b.setAttribute("aria-label","Field number "+(n+1)+(red?", derived accounting unit":", source observation"));
+  b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>select(n,b));parent.appendChild(b);
+ }
+ for(let n=0;n<TOTAL;n++)make(n,field,n>=OBS);
+ for(let n=0;n<OBS;n++)make(n,obs,false);
+ for(let n=OBS;n<TOTAL;n++)make(n,units,true);
+})();
+</script>
+</body>
+</html>
