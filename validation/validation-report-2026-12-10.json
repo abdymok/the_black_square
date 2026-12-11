@@ -1,0 +1,101 @@
+{
+  "report_id": "the-black-square-validation-2026-12-10",
+  "source_reference": {
+    "repository": "abdymok/the-ladder",
+    "ref": "b255913",
+    "files": [
+      {
+        "path": "sector-asset-observations-2026-10.json",
+        "blob_sha": "b828a3050435c4e4247be77ca58b08b07d5db05f",
+        "dataset_id": "sector-asset-observations-2026-10",
+        "dataset_version": "2026-12-10-r2",
+        "generated_on": "2026-12-10",
+        "record_count": 321
+      },
+      {
+        "path": "sector-asset-observations-2026-11.json",
+        "blob_sha": "d388e60a11e7b20fc92def06a56956303fd48302",
+        "dataset_id": "sector-asset-observations-2026-11",
+        "dataset_version": "2026-12-10-r2",
+        "generated_on": "2026-12-10",
+        "record_count": 770
+      },
+      {
+        "path": "sector-asset-observations-2026-12.json",
+        "blob_sha": "b749e8fb5aae4f9d2f82482c87ce3136456c2bea",
+        "dataset_id": "sector-asset-observations-2026-12",
+        "dataset_version": "2026-12-10-r4",
+        "generated_on": "2026-12-10",
+        "record_count": 159
+      },
+      {
+        "path": "fatality-register-current-2026-12-10.json",
+        "blob_sha": "2820aa69fb1030e78448a382337cacb0939a8c3b",
+        "dataset_id": "fatality-register-current-2026-12-10",
+        "dataset_version": "current-2026-12-10-r2",
+        "generated_on": "2026-12-10",
+        "record_count": 247
+      }
+    ]
+  },
+  "prototype_source": {
+    "repository": "abdymok/the_black_square",
+    "branch": "main",
+    "path": "the-black-square-prototype-v0.html",
+    "blob_sha": "457a027c9822dbd36df1b794e1c742648f4b659e"
+  },
+  "totals": {
+    "infrastructure_observations": 1250,
+    "chronology_entries": 432,
+    "approved": 1234,
+    "review": 16,
+    "qc_status": {
+      "not_sampled": 975,
+      "audited_pass": 274,
+      "audited_flag": 1
+    },
+    "derived_death_accounting_units": 575,
+    "incident_records": 247,
+    "public_minimum": 525,
+    "public_minimum_as_of": "2026-12-10",
+    "scope_deaths": {
+      "civilian": 497,
+      "non_combatant_security_personnel": 1,
+      "non_combatant_emergency_personnel": 4,
+      "mixed_non_combatant": 72,
+      "unresolved": 1
+    }
+  },
+  "checks": [
+    "Exact dataset IDs, versions, months, generated dates and dataset types",
+    "Declared monthly observation counts, chronology-entry counts, approved/review counts and QC distributions",
+    "1,250 unique observations retained in concatenated October-November-December source-array order",
+    "All observation source fields retained, including qc_status",
+    "432 distinct chronology-entry IDs",
+    "247 unique fatality incidents and exact source-snapshot counts",
+    "Complete fatality records, nested locations, sources, revisions, allocations and historical assessments retained",
+    "575 documented and accepted incident contributions",
+    "Public minimum 525 as of 2026-12-10 separate from ledger toll",
+    "Scope classification totals reconciled",
+    "Stable identity key for each observation and each derived unit"
+  ],
+  "result": "PASS",
+  "caveat": "Verifies the pinned input snapshots retrieved at the stated refs. It does not independently re-audit the underlying source claims.",
+  "implementation": {
+    "branch": "black-square-data-integrity-2026-12-11",
+    "commit": "fc0d8c89ef10a7d6c36a6cf214c1f5af24e5d759",
+    "file": "the-black-square-prototype-v0.html",
+    "blob_sha": "6be33b15b761a34a0e4851e0723966044026287f"
+  },
+  "execution_checks": {
+    "javascript_syntax": "PASS",
+    "embedded_data_runtime_validation": "PASS",
+    "verified_field_totals": {
+      "source_observations": 1250,
+      "derived_units": 575,
+      "total_marks": 1825
+    },
+    "observation_order": "original October, November, December source-array concatenation",
+    "browser_visual_and_touch_testing": "not yet performed"
+  }
+}
