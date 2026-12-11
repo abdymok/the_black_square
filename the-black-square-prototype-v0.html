@@ -7,8 +7,9 @@
 <style>
 :root{--bg:#f5f3ee;--ink:#0b0b0b;--grey:#6d6a64;--rule:#cfcbc2;--red:#a51f35;--m:16px;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
 *{box-sizing:border-box}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--serif)}
+html{background:#000;-webkit-text-size-adjust:100%}
+body{margin:0;background:transparent;color:var(--ink);font:16px/1.45 var(--serif)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("assets/black_square.png") center center / cover no-repeat;pointer-events:none}
 a{color:inherit}
 header{padding:14px var(--m) 10px;max-width:1500px;margin:0 auto}
 .t{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;margin:0 0 8px}
