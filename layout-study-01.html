@@ -48,7 +48,10 @@ h1{font-size:clamp(22px,3vw,34px);font-weight:400;line-height:1.05;margin:0 0 7p
  header{padding:12px 14px 9px}
 }
 @media(max-width:899px) and (orientation:landscape){
- #workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);gap:16px;padding:10px 12px}
+ :root{--gap:2px}
+ #workspace{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(210px,.8fr);gap:16px;padding:10px 12px}
+ #field{display:grid;grid-template-columns:repeat(54,minmax(0,1fr));width:100%;margin:0}
+ #mobile-groups{display:none}
  #inspector{position:static;max-height:none;min-height:0;box-shadow:none;padding:10px 0 0}
  .foot{padding-bottom:14px}
 }
