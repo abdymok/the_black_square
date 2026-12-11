@@ -80,5 +80,22 @@
     "Stable identity key for each observation and each derived unit"
   ],
   "result": "PASS",
-  "caveat": "Verifies the pinned input snapshots retrieved at the stated refs. It does not independently re-audit the underlying source claims."
+  "caveat": "Verifies the pinned input snapshots retrieved at the stated refs. It does not independently re-audit the underlying source claims.",
+  "implementation": {
+    "branch": "black-square-data-integrity-2026-12-11",
+    "commit": "fc0d8c89ef10a7d6c36a6cf214c1f5af24e5d759",
+    "file": "the-black-square-prototype-v0.html",
+    "blob_sha": "6be33b15b761a34a0e4851e0723966044026287f"
+  },
+  "execution_checks": {
+    "javascript_syntax": "PASS",
+    "embedded_data_runtime_validation": "PASS",
+    "verified_field_totals": {
+      "source_observations": 1250,
+      "derived_units": 575,
+      "total_marks": 1825
+    },
+    "observation_order": "original October, November, December source-array concatenation",
+    "browser_visual_and_touch_testing": "not yet performed"
+  }
 }
