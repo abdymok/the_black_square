@@ -78,8 +78,8 @@ try{
 
 const nice=s=>String(s==null?"":s).replace(/_/g," ");
 const fmt=n=>n.toLocaleString("en-US");
-const NOTE_OBS="Black: "+fmt(OBS)+" source observations. They are records, not a count of damaged sites. The seed in the URL preserves the arrangement.";
-const NOTE_UNIT="Red: "+fmt(UNITS)+" deaths in the working ledger. The public minimum ("+fmt(DATA.meas.pm)+" on "+DATA.meas.pmAsOf+") is a separate measure. The seed in the URL preserves the arrangement.";
+const NOTE_OBS="Black: "+fmt(OBS)+" source observations. They are records, not a count of damaged sites.";
+const NOTE_UNIT="Red: "+fmt(UNITS)+" deaths in the working ledger. The public minimum ("+fmt(DATA.meas.pm)+" on "+DATA.meas.pmAsOf+") is a separate measure.";
 function publicNote(value){
   const blocked=/(?:\bnull\b|`|independent\s+(?:qc|quality)|\bqc\b|\bseed\b|\bsample audit\b|\basset type\b|\bservice_affected\b|\bphysically_damaged\b|sector\/asset assignment|observation role rechecked)/i;
   return String(value||"").split(/(?<=[.!?])\s+/).filter(part=>part.trim()&&!blocked.test(part)).join(" ").trim();
@@ -89,7 +89,7 @@ function addRecordNote(parent,value){
   if(clean.length>190){const d=add(parent,"details","record-note");add(d,"summary",null,"Record note");add(d,"p","meta",clean)}
   else add(parent,"p","meta","Record note: "+clean);
 }
-$("field-desc").textContent=fmt(TOTAL)+" selectable marks. "+NOTE_OBS+" "+NOTE_UNIT+" Use arrow keys to move between marks and Enter to open a record.";
+$("field-desc").textContent=fmt(TOTAL)+" selectable marks. "+NOTE_OBS+" "+NOTE_UNIT+" The seed in the URL preserves the arrangement. Use arrow keys to move between marks and Enter to open a record.";
 field.setAttribute("aria-label","The Black Square, "+fmt(TOTAL)+" marks");
 
 // Seeded shuffle: the URL seed preserves a reproducible layout.
@@ -154,7 +154,7 @@ function render(n){
   if(x.type==="observation"){
     const o=x.o;
     if(o.review!=="approved")add(bodyEl,"p","flag","Held in review. This observation is not yet approved.");
-    add(bodyEl,"p","lead",o.ev||"No evidence phrase recorded.");
+    add(bodyEl,"p","lead",o.ev?"Reported: "+o.ev:"No evidence phrase recorded.");
     add(bodyEl,"p","meta",[obsDate(o),nice(o.role),(o.sectors||[]).map(nice).join(", "),o.geo].filter(Boolean).join(" · "));
     if(o.attr)add(bodyEl,"p","meta","Attributed to: "+o.attr);
     add(bodyEl,"p","meta","Review: "+nice(o.review)+" · Audit: "+(QC[o.qc]||nice(o.qc)));
@@ -168,7 +168,7 @@ function render(n){
     add(bodyEl,"p","meta",[c.date,[c.settle,c.district,c.region].filter(Boolean).join(", ")].filter(Boolean).join(" · "));
     if(c.desc)add(bodyEl,"p","meta",c.desc);
     add(bodyEl,"p","meta",["Scope: "+nice(c.scope),"Evidence: "+(EVID[c.evid]||nice(c.evid)),c.verified?"Verified "+c.verified:""].filter(Boolean).join(" · "));
-    const PM={included:"included",indeterminate:"indeterminate",not_reassessed_since_v1_0_3:"not reassessed since v1.0.3"};
+    const PM={included:"included",indeterminate:"indeterminate","not_reassessed_since_v1.0.3":"not reassessed since 9 December 2026"};
     add(bodyEl,"p","meta","Public-minimum status: "+(PM[c.pm]||"not supplied"));
     noteEl.textContent=NOTE_UNIT;bodyEl.appendChild(noteEl);
     links(bodyEl,(c.src||[]).filter(s=>s.url).map(s=>({url:s.url,text:(s.pub||host(s.url))})));
