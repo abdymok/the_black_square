@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b"><title>The Black Square</title>
-<meta name="description" content="An artwork of 1,887 selectable marks. Black marks are source observations from an infrastructure chronology; red marks are deaths in a working ledger. Marks are ordered by source observation number and incident date. Reading order runs from bottom-right to top-left. The seed in the URL preserves this arrangement.">
+<meta name="description" content="An artwork of 1,887 selectable marks. Black marks are source observations from an infrastructure chronology; red marks are deaths in a working ledger. Marks are ordered by source observation number and incident date. Reading order runs from bottom-right to top-left.">
 <meta property="og:type" content="website"><meta property="og:title" content="The Black Square">
-<meta property="og:description" content="1,887 selectable marks: 1,281 source observations and 606 documented deaths. Marks are ordered by source observation number and incident date. Reading order runs from bottom-right to top-left. The seed in the URL preserves this arrangement.">
+<meta property="og:description" content="1,887 selectable marks: 1,281 source observations and 606 documented deaths. Marks are ordered by source observation number and incident date. Reading order runs from bottom-right to top-left.">
 <meta name="twitter:card" content="summary">
 <style>
 :root{color-scheme:dark;--paper:#f5f3ee;--ink:#0b0b0b;--red:#a51f35;--gap:1px}
@@ -104,12 +104,14 @@ placement.sort((a,b)=>{
     ||x.u.inc.id.localeCompare(y.u.inc.id)
     ||(x.u.k-y.u.k);
 });
+const sequenceNumber=new Array(TOTAL);
+placement.forEach((n,p)=>{sequenceNumber[n]=p+1});
 
 let cols=1,positionIndex=0,selected=null;
 const buttons=[];
 
 function label(x,n){return x.type==="observation"
-  ?"Mark "+(n+1)+", source observation, "+(x.o.review==="approved"?"approved":"held in review")
+  ?"Mark "+(n+1)+", source observation, source record "+x.o.so+", "+(x.o.review==="approved"?"approved":"held in review")
   :"Mark "+(n+1)+", death, unit "+x.u.k+" of "+x.u.total}
 function setActive(p){
   buttons[placement[positionIndex]].tabIndex=-1;
@@ -119,7 +121,7 @@ function setActive(p){
 const fragment=document.createDocumentFragment();
 ALL.forEach((x,n)=>{
   const el=document.createElement("button");el.type="button";el.className="mark"+(n>=OBS?" red":"");
-  el.setAttribute("aria-label",label(x,n));el.tabIndex=-1;
+  el.setAttribute("aria-label",label(x,sequenceNumber[n]-1));el.tabIndex=-1;
   el.addEventListener("click",()=>{setActive(placement.indexOf(n));openRecord(n)});
   buttons.push(el);
 });
