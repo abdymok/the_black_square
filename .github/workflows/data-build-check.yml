@@ -41,3 +41,29 @@ jobs:
         run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Verify embedded publication data
         run: python scripts/build.py --ladder-root the-ladder --check
+      - name: Set up Node for browser checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local static server
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/black-square-http.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/black-square-http.log
+          exit 1
+      - name: Run phone and desktop browser checks
+        run: node scripts/test_browser.mjs
+      - name: Upload rendered review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-square-beta33-2026-12-12
+          path: artifacts/black-square-*.png
+          if-no-files-found: warn
