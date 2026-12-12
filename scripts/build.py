@@ -74,7 +74,7 @@ def transform_incident(record: dict) -> dict:
     }
 
 
-def build_data(ladder_dir: Path, ladder_commit: str) -> dict:
+def build_data(ladder_dir: Path, ladder_commit: str, register_commit: str) -> dict:
     export_dir = ladder_dir / "data" / "exports" / "ladder"
     inventory_path = ladder_dir / "data" / "inventory" / INVENTORY_FILE
     inventory, inventory_sha = read_inventory(inventory_path)
@@ -161,6 +161,7 @@ def build_data(ladder_dir: Path, ladder_commit: str) -> dict:
         "structured_register": {
             "repository": "abdymok/ukraine-war-register",
             "branch": "main",
+            "commit": register_commit,
             "source_inventory": {
                 "path": f"data/inventory/{INVENTORY_FILE}",
                 "version": "v1.3",
@@ -283,6 +284,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--ladder-dir", type=Path, required=True)
     parser.add_argument("--ladder-commit", required=True)
+    parser.add_argument("--register-commit", required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
@@ -290,7 +292,7 @@ def main() -> int:
 
     root = Path(__file__).resolve().parents[1]
     index_path = root / "index.html"
-    data = build_data(args.ladder_dir, args.ladder_commit)
+    data = build_data(args.ladder_dir, args.ladder_commit, args.register_commit)
     expected = render_html(index_path, data)
     if args.write:
         index_path.write_text(expected, encoding="utf-8")
