@@ -23,7 +23,7 @@ def fail(message: str) -> None:
 
 
 def git_blob_sha(data: bytes) -> str:
-    header = f"blob {len(data)}\\0".encode("ascii")
+    header = f"blob {len(data)}\0".encode("ascii")
     return hashlib.sha1(header + data).hexdigest()
 
 
@@ -283,16 +283,16 @@ def render_html(html: str, data: dict[str, Any]) -> str:
     fmt = lambda n: f"{n:,}"
 
     updated = check_once(
-        r'content="An artwork of [0-9,]+ selectable marks\\.',
+        r'content="An artwork of [0-9,]+ selectable marks\.',
         f'content="An artwork of {fmt(total)} selectable marks.', updated, "description count"
     )
     updated = check_once(
-        r'content="[0-9,]+ selectable marks: [0-9,]+ source observations and [0-9,]+ documented deaths\\.',
+        r'content="[0-9,]+ selectable marks: [0-9,]+ source observations and [0-9,]+ documented deaths\.',
         f'content="{fmt(total)} selectable marks: {fmt(obs_count)} source observations and {fmt(units)} documented deaths.',
         updated, "social description counts"
     )
     updated = check_once(
-        r'The Black Square needs JavaScript to show its [0-9,]+ marks\\.',
+        r'The Black Square needs JavaScript to show its [0-9,]+ marks\.',
         f'The Black Square needs JavaScript to show its {fmt(total)} marks.',
         updated, "noscript count"
     )
@@ -302,7 +302,7 @@ def render_html(html: str, data: dict[str, Any]) -> str:
         updated, "runtime count constants"
     )
     updated = check_once(
-        r'if\\(O\\.length!==OBS\\|\\|I\\.length!==[0-9,]+\\)',
+        r'if\(O\.length!==OBS\|\|I\.length!==[0-9,]+\)',
         'if(O.length!==OBS||I.length!==INCIDENTS)',
         updated, "runtime incident-count check"
     )
