@@ -136,10 +136,19 @@ function layout(){
   cols=best.cols;
   field.style.gridTemplateColumns="repeat("+best.cols+","+best.size+"px)";
   field.style.gridTemplateRows="repeat("+best.rows+","+best.size+"px)";
-  field.style.gap=gap+"px";  // Sequence starts at bottom-right, runs right-to-left, then rises one row.
+  field.style.gap=gap+"px";
+  // Fill complete rows from the bottom. Align a partial final row to the left.
+  const remainder=TOTAL%best.cols;
+  const completeCount=TOTAL-remainder;
   placement.forEach((n,p)=>{
-    buttons[n].style.gridColumn=String(best.cols-(p%best.cols));
-    buttons[n].style.gridRow=String(best.rows-Math.floor(p/best.cols));
+    if(remainder&&p>=completeCount){
+      const offset=p-completeCount;
+      buttons[n].style.gridColumn=String(remainder-offset);
+      buttons[n].style.gridRow="1";
+    }else{
+      buttons[n].style.gridColumn=String(best.cols-(p%best.cols));
+      buttons[n].style.gridRow=String(best.rows-Math.floor(p/best.cols));
+    }
   });
 }
 
