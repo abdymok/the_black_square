@@ -55,7 +55,8 @@ try {
           bottom: Math.max(...rects.map(r => r.bottom)),
         };
       })(),
-      firstDeathIndex: Array.from(document.querySelectorAll("#field .mark")).findIndex(el => el.classList.contains("red")),
+      sequenceDates: Array.from(document.querySelectorAll("#field .mark")).map(el => el.dataset.date),
+      sequenceKinds: Array.from(document.querySelectorAll("#field .mark")).map(el => el.dataset.kind),
     }));
 
     assert.equal(metrics.total, 1887, test.name + ": total mark count");
@@ -64,8 +65,10 @@ try {
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
     assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
-    assert.equal(metrics.firstDeathIndex, 1281, test.name + ": observations precede death units");
-    assert.match(metrics.firstMarkLabel, /^Mark 1, source observation, source record 1,/ , test.name + ": first mark exposes assigned record order");
+    assert.equal(metrics.sequenceDates.length, 1887, test.name + ": every mark has a date");
+    assert.equal(metrics.sequenceDates.every((date, i, dates) => i === 0 || dates[i - 1] <= date), true, test.name + ": one nondecreasing date sequence");
+    assert.equal(metrics.sequenceKinds.includes("observation") && metrics.sequenceKinds.includes("unit"), true, test.name + ": both record types share the sequence");
+    assert.match(metrics.firstMarkLabel, /^Mark 1, /, test.name + ": first mark exposes sequence number");
     assert.ok(Math.abs(metrics.first.right - metrics.grid.right) < 1, test.name + ": first mark touches the grid's right edge");
     assert.ok(Math.abs(metrics.first.bottom - metrics.grid.bottom) < 1, test.name + ": first mark touches the grid's bottom edge");
     assert.equal(Math.abs(metrics.first.top - metrics.second.top) < 1, true, test.name + ": sequence initially moves left");
