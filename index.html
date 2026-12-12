@@ -222,7 +222,7 @@ function links(parent,items){
   const ul=add(parent,"ul");
   items.forEach(it=>{const li=add(ul,"li");const a=add(li,"a",null,it.text);a.href=it.url;a.target="_blank";a.rel="noopener noreferrer"});
 }
-function host(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return"source"}}
+function host(u){try{const url=new URL(u),domain=url.hostname.replace(/^www\./,"");if(domain==="t.me"){const handle=url.pathname.split("/").filter(Boolean)[0];return handle?"Telegram @"+handle:"Telegram post"}return domain}catch(e){return"source"}}
 const QC={not_sampled:"not sampled",audited_pass:"audited, passed",audited_flag:"audited, flagged"};
 const EVID={official_only:"Official sources only",media_reported:"Media reported",official_and_media:"Official and media reports"};
 function obsDate(o){const m=/\d{4}-\d{2}-\d{2}/.exec(o.entry);return m?dateLabel(m[0]):displayDate({type:"observation",o})}
@@ -238,7 +238,7 @@ function render(n){
     add(bodyEl,"p","meta","Review: "+(o.review==="approved"?"approved":"held for review"));
     if(o.notes)addRecordNote(bodyEl,o.notes);
     noteEl.textContent=NOTE_OBS;bodyEl.appendChild(noteEl);
-    links(bodyEl,(o.urls||[]).map((u,i)=>({url:u,text:(o.urls.length>1?"Source "+(i+1)+": ":"Source: ")+(o.attr||host(u))})));
+    links(bodyEl,(o.urls||[]).map((u,i)=>({url:u,text:(o.urls.length>1?"Source "+(i+1)+": ":"Source: ")+host(u)})));
     add(bodyEl,"p","ident",o.id);
   }else{
     const u=x.u,c=u.inc;
