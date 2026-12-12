@@ -252,7 +252,7 @@ function render(n){
     links(bodyEl,(c.src||[]).filter(s=>s.url).map(s=>({url:s.url,text:(s.pub||host(s.url))})));
     add(bodyEl,"p","ident",c.id+" · unit "+u.k+" of "+u.total);
   }
-  head.textContent=String(n+1).padStart(4,"0")+" — "+(x.type==="unit"?"Death (ledger unit)":"Source observation");
+  head.textContent=String(sequenceNumber[n]).padStart(4,"0")+" — "+(x.type==="unit"?"Death (ledger unit)":"Source observation");
   popup.classList.toggle("red",x.type==="unit");
 }
 function openRecord(n){
