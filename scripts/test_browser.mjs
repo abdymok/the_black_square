@@ -55,7 +55,7 @@ try {
     if (test.touch) await firstObservation.tap();
     else await firstObservation.click();
     await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
-    assert.match(await page.locator("#popup-head").innerText(), /Source observation/);
+    assert.match(await page.locator("#popup-head").innerText(), /SOURCE OBSERVATION/i);
     assert.equal(
       await page.locator("#project-note a").getAttribute("href"),
       "https://abdymok.github.io/the-ladder/"
@@ -77,7 +77,7 @@ try {
     assert.notEqual(afterFocus, beforeFocus, test.name + ": arrow-key navigation");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
-    assert.match(await page.locator("#popup-head").innerText(), /Source observation/);
+    assert.match(await page.locator("#popup-head").innerText(), /SOURCE OBSERVATION/i);
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
 
