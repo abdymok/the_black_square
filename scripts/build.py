@@ -64,7 +64,7 @@ PUBLIC_NOTE_BLOCKLIST = (
     re.compile(r"\bnot a second\b", re.I),
     re.compile(r"\b(?:do not create|don't create|cross-link(?:ed)?|independently audited|routine record approved|source order\s+\d+|replaces the generic)\b", re.I),
     re.compile(r"\bno second\b", re.I),
-    re.compile(r"\bdo not (?:count|create|infer|treat|mark|record|include|map|identify|classify)\b", re.I),
+    re.compile(r"\bdo not (?:count|create|infer|treat|mark|record|include|map|identify|classify|merge|add)\b", re.I),
     re.compile(r"\b(?:retain in review|preserve as)\b", re.I),
 )
 
