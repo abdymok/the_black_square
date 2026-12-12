@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from build import compact_incident, compact_observation, git_blob_sha, render_html, validate_counts
+from build import compact_incident, compact_observation, git_blob_sha, public_note, render_html, validate_counts
 
 
 class BuildTests(unittest.TestCase):
@@ -23,6 +23,35 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(result["review"], "review")
         self.assertEqual(result["sourceMonth"], "2026-12")
         self.assertEqual(result["urls"], ["https://example.test/source"])
+
+    def test_public_note_removes_internal_cataloguing_and_qc_sentences(self):
+        source = (
+            "Two facilities are reported as an aggregate. "
+            "Do not create two individually identified place or asset records from this wording. "
+            "Independent 10% sample audit: evidence phrase and observation role rechecked against the pinned source entry. "
+            "The source does not identify either facility below region level."
+        )
+        self.assertIsNone(public_note("Do not create a second record. Independent QC sample (seed 20261206): PASS."))
+        self.assertEqual(
+            public_note(source),
+            "Two facilities are reported as an aggregate. The source does not identify either facility below region level."
+        )
+        self.assertIsNone(public_note("Do not create another record. Independent QC sample (seed 20261206): PASS."))
+        self.assertIsNone(public_note("No identity match is established; do not count multiple plants."))
+        self.assertIsNone(public_note("Possible address overlap remains unresolved; do not merge or count a second site."))
+        self.assertIsNone(public_note("No address-level match is available; preserve as an attributed report."))
+
+    def test_observation_mapping_publishes_sanitized_notes(self):
+        source = {
+            "observation_id": "obs-2", "entry_id": "entry-2", "source_order": 8,
+            "primary_entry_class": "incident", "sector_ids": ["energy"],
+            "asset_type_id": "substation", "observation_role": "reported_target",
+            "geography_text": "Kyiv", "evidence_text": "A substation was hit",
+            "source_urls": ["https://example.test/source"], "attribution": "Official source",
+            "notes": "The source reports one substation. Do not infer a second facility.",
+            "review_status": "approved", "qc_status": "not_sampled",
+        }
+        self.assertEqual(compact_observation(source, "2026-12")["notes"], "The source reports one substation.")
 
     def test_incident_mapping_preserves_status_and_sources(self):
         source = {

@@ -56,6 +56,32 @@ def check_once(pattern: str, replacement: str, text: str, label: str) -> str:
     return updated
 
 
+PUBLIC_NOTE_BLOCKLIST = (
+    re.compile(r"^\s*(?:do not|don't|keep|retain|preserve|use|avoid|recheck|classify|assign|record|treat)\b", re.I),
+    re.compile(r"\b(?:independent\s+(?:10%\s+)?(?:qc|quality|sample)|qc\s+(?:sample|audit)|quality-control\s+sample)\b", re.I),
+    re.compile(r"\b(?:seed\s+\d+|closeout\b|pinned source\b|source entry\b)", re.I),
+    re.compile(r"`|obs-\d{4}-\d{2}-\d{2}", re.I),
+    re.compile(r"\bnot a second\b", re.I),
+    re.compile(r"\b(?:do not create|don't create|cross-link(?:ed)?|independently audited|routine record approved|source order\s+\d+|replaces the generic)\b", re.I),
+    re.compile(r"\bno second\b", re.I),
+    re.compile(r"\bdo not (?:count|create|infer|treat|mark|record|include|map|identify|classify|merge|add)\b", re.I),
+    re.compile(r"\b(?:retain in review|preserve as)\b", re.I),
+)
+
+
+def public_note(value: Any) -> str | None:
+    """Remove internal cataloguing, record-linkage and QC instructions before publication."""
+    if not value:
+        return None
+    sentences = re.split(r"(?<=[.!?])\s+", str(value).strip())
+    public = [
+        sentence.strip()
+        for sentence in sentences
+        if sentence.strip() and not any(pattern.search(sentence) for pattern in PUBLIC_NOTE_BLOCKLIST)
+    ]
+    return " ".join(public) or None
+
+
 def compact_observation(record: dict[str, Any], month: str) -> dict[str, Any]:
     return {
         "id": record["observation_id"],
@@ -69,7 +95,7 @@ def compact_observation(record: dict[str, Any], month: str) -> dict[str, Any]:
         "ev": record["evidence_text"],
         "urls": record["source_urls"],
         "attr": record["attribution"],
-        "notes": record.get("notes"),
+        "notes": public_note(record.get("notes")),
         "review": record["review_status"],
         "qc": record["qc_status"],
         "sourceMonth": month,
