@@ -38,6 +38,7 @@ jobs:
           python scripts/build.py
           --ladder-dir ladder
           --ladder-commit 68043c55e772e312263b468dd60b8a2a800138d0
+          --register-commit 32617574bd549f7c43e0ca5ad221fd458cb11906
           --check
 
       - name: Set up Node
