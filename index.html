@@ -79,7 +79,7 @@ try{
 const nice=s=>String(s==null?"":s).replace(/_/g," ");
 const fmt=n=>n.toLocaleString("en-US");
 const NOTE_OBS="Black: "+fmt(OBS)+" source observations. They are records, not a count of damaged sites. The seed in the URL preserves the arrangement.";
-const NOTE_UNIT="Red: "+fmt(UNITS)+" deaths in the working ledger. The public minimum (525 on 2026-12-10) is a separate measure. The seed in the URL preserves the arrangement.";
+const NOTE_UNIT="Red: "+fmt(UNITS)+" deaths in the working ledger. The public minimum ("+fmt(DATA.meas.pm)+" on "+DATA.meas.pmAsOf+") is a separate measure. The seed in the URL preserves the arrangement.";
 function publicNote(value){
   const blocked=/(?:\bnull\b|`|independent\s+(?:qc|quality)|\bqc\b|\bseed\b|\bsample audit\b|\basset type\b|\bservice_affected\b|\bphysically_damaged\b|sector\/asset assignment|observation role rechecked)/i;
   return String(value||"").split(/(?<=[.!?])\s+/).filter(part=>part.trim()&&!blocked.test(part)).join(" ").trim();
