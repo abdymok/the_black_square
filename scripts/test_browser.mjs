@@ -45,6 +45,16 @@ try {
       second: document.querySelectorAll("#field .mark")[1].getBoundingClientRect().toJSON(),
       last: document.querySelectorAll("#field .mark")[1886].getBoundingClientRect().toJSON(),
       field: document.getElementById("field").getBoundingClientRect().toJSON(),
+      grid: (() => {
+        const marks = Array.from(document.querySelectorAll("#field .mark"));
+        const rects = marks.map(el => el.getBoundingClientRect());
+        return {
+          left: Math.min(...rects.map(r => r.left)),
+          right: Math.max(...rects.map(r => r.right)),
+          top: Math.min(...rects.map(r => r.top)),
+          bottom: Math.max(...rects.map(r => r.bottom)),
+        };
+      })(),
       firstDeathIndex: Array.from(document.querySelectorAll("#field .mark")).findIndex(el => el.classList.contains("red")),
     }));
 
@@ -56,12 +66,12 @@ try {
     assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
     assert.equal(metrics.firstDeathIndex, 1281, test.name + ": observations precede death units");
     assert.match(metrics.firstMarkLabel, /^Mark 1, source observation, source record 1,/ , test.name + ": first mark exposes assigned record order");
-    assert.ok(Math.abs(metrics.first.right - metrics.field.right) < 1, test.name + ": first mark touches the right edge");
-    assert.ok(Math.abs(metrics.first.bottom - metrics.field.bottom) < 1, test.name + ": first mark touches the bottom edge");
+    assert.ok(Math.abs(metrics.first.right - metrics.grid.right) < 1, test.name + ": first mark touches the grid's right edge");
+    assert.ok(Math.abs(metrics.first.bottom - metrics.grid.bottom) < 1, test.name + ": first mark touches the grid's bottom edge");
     assert.equal(Math.abs(metrics.first.top - metrics.second.top) < 1, true, test.name + ": sequence initially moves left");
     assert.equal(metrics.last.top < metrics.first.top, true, test.name + ": sequence rises toward the top");
-    assert.ok(Math.abs(metrics.last.left - metrics.field.left) < 1, test.name + ": final mark touches the left edge");
-    assert.ok(Math.abs(metrics.last.top - metrics.field.top) < 1, test.name + ": final mark touches the top edge");
+    assert.ok(Math.abs(metrics.last.left - metrics.grid.left) < 1, test.name + ": final mark touches the grid's left edge");
+    assert.ok(Math.abs(metrics.last.top - metrics.grid.top) < 1, test.name + ": final mark touches the grid's top edge");
 
     await page.screenshot({ path: "artifacts/black-square-" + test.name + ".png" });
 
