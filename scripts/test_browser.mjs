@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const url = process.env.TEST_URL || "http://127.0.0.1:8000/index.html?seed=ukraine-war-2026-12-12";
+const cases = [
+  { name: "320x568", width: 320, height: 568, touch: false },
+  { name: "375x812", width: 375, height: 812, touch: false },
+  { name: "414x896-touch", width: 414, height: 896, touch: true },
+  { name: "1440x900", width: 1440, height: 900, touch: false },
+];
+
+await mkdir("artifacts", { recursive: true });
+const browser = await chromium.launch({ headless: true });
+
+try {
+  for (const test of cases) {
+    const context = await browser.newContext({
+      viewport: { width: test.width, height: test.height },
+      hasTouch: test.touch,
+      isMobile: test.touch,
+    });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(
+      () => document.querySelectorAll("#field .mark").length === 1887,
+      null,
+      { timeout: 45000 }
+    );
+
+    const metrics = await page.evaluate(() => ({
+      width: window.innerWidth,
+      height: window.innerHeight,
+      scrollWidth: document.documentElement.scrollWidth,
+      scrollHeight: document.documentElement.scrollHeight,
+      total: document.querySelectorAll("#field .mark").length,
+      red: document.querySelectorAll("#field .mark.red").length,
+      black: document.querySelectorAll("#field .mark:not(.red)").length,
+      label: document.getElementById("field").getAttribute("aria-label"),
+    }));
+
+    assert.equal(metrics.total, 1887, test.name + ": total mark count");
+    assert.equal(metrics.red, 606, test.name + ": red death marks");
+    assert.equal(metrics.black, 1281, test.name + ": black source marks");
+    assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
+    assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
+    assert.equal(metrics.label, "The Black Square, 1887 marks", test.name + ": accessible label");
+
+    await page.screenshot({ path: "artifacts/black-square-" + test.name + ".png" });
+
+    const firstObservation = page.locator("#field .mark:not(.red)").first();
+    if (test.touch) await firstObservation.tap();
+    else await firstObservation.click();
+    await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
+    assert.match(await page.locator("#popup-head").innerText(), /Source observation/);
+    assert.equal(
+      await page.locator("#project-note a").getAttribute("href"),
+      "https://abdymok.github.io/the-ladder/"
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
+
+    const firstDeath = page.locator("#field .mark.red").first();
+    if (test.touch) await firstDeath.tap();
+    else await firstDeath.click();
+    await page.waitForFunction(
+      () => document.getElementById("popup-note").textContent.includes("556")
+    );
+    const deathNote = await page.locator("#popup-note").innerText();
+    assert.match(deathNote, /606 deaths/);
+    assert.match(deathNote, /556 on 2026-12-12/);
+    assert.ok((await page.locator("#popup-body a[href]").count()) > 0, "death record source links");
+    await page.locator("#close").click();
+    await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
+
+    assert.deepEqual(pageErrors, [], test.name + ": JavaScript errors");
+    console.log(test.name + ": PASS " + JSON.stringify(metrics));
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
