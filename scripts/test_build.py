@@ -31,7 +31,7 @@ class BuildTests(unittest.TestCase):
             "Independent 10% sample audit: evidence phrase and observation role rechecked against the pinned source entry. "
             "The source does not identify either facility below region level."
         )
-        self.assertIsNone(public_note("This is a separate observation. Do not create a second record."))
+        self.assertIsNone(public_note("Do not create a second record. Independent QC sample (seed 20261206): PASS."))
         self.assertEqual(
             public_note(source),
             "Two facilities are reported as an aggregate. The source does not identify either facility below region level."
