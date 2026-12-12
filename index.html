@@ -33,7 +33,7 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 #popup-body ul{margin:0 0 10px;padding:0;list-style:none}
 #popup-body li{margin:0 0 6px;font:13px/1.4 Arial,Helvetica,sans-serif;overflow-wrap:anywhere}
 #popup a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-#popup-note{margin:8px 0 0;padding-top:8px;border-top:1px solid rgb(245 243 238 / .28);font:11px/1.35 Arial,Helvetica,sans-serif;opacity:.82}
+#popup-note{margin:10px 0;padding:8px 0;border-top:1px solid rgb(245 243 238 / .28);font:13px/1.4 Arial,Helvetica,sans-serif;opacity:1}
 .record-note{margin:0 0 10px;font:13px/1.4 Arial,Helvetica,sans-serif}
 .record-note summary{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .record-note p{margin:7px 0 0;overflow-wrap:anywhere}
@@ -108,8 +108,8 @@ let cols=1,positionIndex=0,selected=null;
 const buttons=[];
 
 function label(x,n){return x.type==="observation"
-  ?"Mark "+(n+1)+", source observation, "+(x.o.review==="approved"?"approved":"held in review")+", "+x.o.id
-  :"Mark "+(n+1)+", death, unit "+x.u.k+" of "+x.u.total+", "+x.u.inc.id}
+  ?"Mark "+(n+1)+", source observation, "+(x.o.review==="approved"?"approved":"held in review")
+  :"Mark "+(n+1)+", death, unit "+x.u.k+" of "+x.u.total}
 function setActive(p){
   buttons[placement[positionIndex]].tabIndex=-1;
   positionIndex=p;
@@ -158,9 +158,9 @@ function render(n){
     if(o.attr)add(bodyEl,"p","meta","Attributed to: "+o.attr);
     add(bodyEl,"p","meta","Review: "+nice(o.review)+" · Audit: "+(QC[o.qc]||nice(o.qc)));
     if(o.notes)addRecordNote(bodyEl,o.notes);
+    noteEl.textContent=NOTE_OBS;bodyEl.appendChild(noteEl);
     links(bodyEl,(o.urls||[]).map((u,i)=>({url:u,text:(o.urls.length>1?"Source "+(i+1)+": ":"Source: ")+host(u)})));
     add(bodyEl,"p","ident",o.id);
-    noteEl.textContent=NOTE_OBS;
   }else{
     const u=x.u,c=u.inc;
     add(bodyEl,"p","lead","Death "+u.k+" of "+u.total+" in this incident.");
@@ -169,9 +169,9 @@ function render(n){
     add(bodyEl,"p","meta",["Scope: "+nice(c.scope),"Evidence: "+(EVID[c.evid]||nice(c.evid)),c.verified?"Verified "+c.verified:""].filter(Boolean).join(" · "));
     const PM={included:"included",indeterminate:"indeterminate",not_reassessed_since_v1_0_3:"not reassessed since v1.0.3"};
     add(bodyEl,"p","meta","Public-minimum status: "+(PM[c.pm]||"not supplied"));
+    noteEl.textContent=NOTE_UNIT;bodyEl.appendChild(noteEl);
     links(bodyEl,(c.src||[]).filter(s=>s.url).map(s=>({url:s.url,text:(s.pub||host(s.url))})));
     add(bodyEl,"p","ident",c.id+" · unit "+u.k+" of "+u.total);
-    noteEl.textContent=NOTE_UNIT;
   }
   head.textContent="";const b=add(head,"b",null,String(n+1).padStart(4,"0"));head.appendChild(document.createTextNode(x.type==="unit"?"Death (ledger unit)":"Source observation"));
   popup.classList.toggle("red",x.type==="unit");
