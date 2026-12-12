@@ -40,6 +40,7 @@ try {
       red: document.querySelectorAll("#field .mark.red").length,
       black: document.querySelectorAll("#field .mark:not(.red)").length,
       label: document.getElementById("field").getAttribute("aria-label"),
+      firstMarkLabel: document.querySelector("#field .mark").getAttribute("aria-label"),
       first: document.querySelector("#field .mark").getBoundingClientRect().toJSON(),
       second: document.querySelectorAll("#field .mark")[1].getBoundingClientRect().toJSON(),
       last: document.querySelectorAll("#field .mark")[1886].getBoundingClientRect().toJSON(),
@@ -53,6 +54,7 @@ try {
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
     assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
     assert.equal(metrics.firstDeathIndex, 1281, test.name + ": observations precede death units");
+    assert.match(metrics.firstMarkLabel, /^Mark 1, source observation, source record 1,/ , test.name + ": first mark exposes assigned record order");
     assert.equal(metrics.first.left > metrics.second.left, true, test.name + ": first sequence mark is bottom-right");
     assert.equal(Math.abs(metrics.first.top - metrics.second.top) < 1, true, test.name + ": sequence initially moves left");
     assert.equal(metrics.last.top < metrics.first.top, true, test.name + ": sequence rises toward the top");
@@ -83,7 +85,7 @@ try {
         document.activeElement
       )
     );
-    assert.notEqual(afterFocus, beforeFocus, test.name + ": arrow-key navigation");
+    assert.equal(afterFocus, beforeFocus + 1, test.name + ": left arrow follows the right-to-left sequence");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
     assert.ok((await page.locator("#popup-head").innerText()).length > 0, "Enter opens the focused mark");
