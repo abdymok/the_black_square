@@ -41,6 +41,8 @@ try {
       black: document.querySelectorAll("#field .mark:not(.red)").length,
       label: document.getElementById("field").getAttribute("aria-label"),
       firstMarkLabel: document.querySelector("#field .mark").getAttribute("aria-label"),
+      observationColor: getComputedStyle(document.querySelector("#field .mark:not(.red)")).backgroundColor,
+      deathColor: getComputedStyle(document.querySelector("#field .mark.red")).backgroundColor,
       first: document.querySelector("#field .mark").getBoundingClientRect().toJSON(),
       second: document.querySelectorAll("#field .mark")[1].getBoundingClientRect().toJSON(),
       last: document.querySelectorAll("#field .mark")[1886].getBoundingClientRect().toJSON(),
@@ -62,6 +64,8 @@ try {
     assert.equal(metrics.total, 1887, test.name + ": total mark count");
     assert.equal(metrics.red, 606, test.name + ": red death marks");
     assert.equal(metrics.black, 1281, test.name + ": black source marks");
+    assert.equal(metrics.observationColor, "rgb(112, 112, 112)", test.name + ": observation luminance cue");
+    assert.equal(metrics.deathColor, "rgb(128, 24, 39)", test.name + ": single restrained crimson");
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
     assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
