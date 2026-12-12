@@ -1,6 +1,13 @@
 name: Black Square data build check
 
 on:
+  push:
+    branches: [publication-2026-12-12]
+    paths:
+      - "index.html"
+      - "data-source-manifest.json"
+      - "scripts/**"
+      - ".github/workflows/data-build-check.yml"
   pull_request:
     branches: [production]
     paths:
