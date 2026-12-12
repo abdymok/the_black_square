@@ -222,10 +222,11 @@ layout();
 // ---- Experimental: optional magnifying lens. Additive only: the field, its layout and the records are untouched. ----
 // Desktop: press Z to toggle the lens, it follows the pointer. + and - change strength. Esc or Z closes it.
 // Keyboard: with the lens on, arrow keys move focus and the lens follows. Enter opens the record as usual.
-// Touch: press and hold a mark, slide to look around, lift to open the outlined mark. A quick tap behaves as before.
+// Touch: press and hold a mark, slide to look around, lift to close the lens. A quick tap behaves as before.
+// Add ?release=open to the URL to restore the earlier behaviour, where lifting opens the outlined mark.
 const lens=document.createElement("div");lens.id="lens";lens.hidden=true;lens.setAttribute("aria-hidden","true");document.body.appendChild(lens);
 let lensOn=false,touchLens=false,mag=0,magUser=0,L=0,K=0,pool=[],ptr=null,anchor=null,raf=0,swallow=false,hold=0,pid=null,sx=0,sy=0,lastInput="pointer";
-const active=new Set();
+const active=new Set(),RELEASE_OPENS=(()=>{try{return new URLSearchParams(location.search).get("release")==="open"}catch(e){return false}})();
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function geom(){const f=field.firstElementChild;if(!f)return null;const r=f.getBoundingClientRect();return{gx:r.left,gy:r.top,size:r.width,pitch:r.width+1}}
 function cellAt(g,x,y,near){
@@ -260,7 +261,7 @@ function draw(){
     const el=pool[a*K+b],c=c0+b,r=r0+a,p=r*cols+c;
     if(c<0||c>=cols||r<0||p>=TOTAL){el.style.display="none";continue}
     el.style.cssText="left:"+Math.round(h+mag*(g.gx+c*g.pitch-px))+"px;top:"+Math.round(h+mag*(g.gy+r*g.pitch-py))+"px;width:"+w+"px;height:"+w+"px";
-    el.className=(placement[p]>=OBS?"red":"")+(p===at?" at":"");
+    el.className=(placement[p]>=OBS?"red":"")+(p===at&&(anchor.mode!=="touch"||RELEASE_OPENS)?" at":"");
   }
   lens.dataset.at=at>=0?String(placement[at]+1):"";
   lens.hidden=false;
@@ -295,7 +296,7 @@ document.addEventListener("pointermove",e=>{
 },{passive:true});
 document.documentElement.addEventListener("mouseleave",()=>{ptr=null;if(lensOn)lens.hidden=true});
 
-// Touch and pen: press and hold, slide, lift to open the outlined mark
+// Touch and pen: press and hold, slide to look, lift to close
 field.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse")return;
   active.add(e.pointerId);
@@ -315,7 +316,7 @@ field.addEventListener("pointerup",e=>{
   if(touchLens){
     const g=geom(),p=g?cellAt(g,e.clientX,e.clientY,true):-1;
     stopLens();swallow=true;setTimeout(()=>{swallow=false},500);
-    if(p>=0){setActive(p);openRecord(placement[p])}
+    if(RELEASE_OPENS&&p>=0){setActive(p);openRecord(placement[p])}
   }
 });
 field.addEventListener("pointercancel",e=>{active.delete(e.pointerId);if(e.pointerId===pid){cancelHold();pid=null;if(touchLens)stopLens()}});
