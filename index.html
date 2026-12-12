@@ -10,11 +10,11 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VHP16V6HE8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-VHP16V6HE8',{linker:{domains:['abdymok.substack.com']}});</script>
 <style>
-:root{color-scheme:dark;--paper:#f5f3ee;--ink:#0b0b0b;--red:#a51f35;--gap:1px}
+:root{color-scheme:dark;--paper:#f5f3ee;--ink:#0b0b0b;--red:#a51f35;--gap:1px;--cap:40px;--quiet:#8c8c8c}
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
 body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 
-#field{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:1;display:grid;gap:var(--gap);place-content:center;overflow:hidden}
+#field{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) calc(env(safe-area-inset-bottom,0px) + var(--cap)) env(safe-area-inset-left,0px);z-index:1;display:grid;gap:var(--gap);place-content:center;overflow:hidden}
 .mark{display:block;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:#292929;box-shadow:inset 1px 1px 0 rgb(245 243 238 / .14);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mark.red{background:#801827}
 @media(hover:hover) and (pointer:fine){.mark:hover{outline:1px solid rgb(245 243 238 / .55);outline-offset:-1px;z-index:1}}
@@ -44,12 +44,44 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 #close{position:absolute;top:2px;right:4px;width:44px;height:44px;border:0;padding:0;background:transparent;color:inherit;font:24px/1 Arial,sans-serif;cursor:pointer}
 #close:focus-visible,#popup a:focus-visible,#popup-body:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
 @media(max-width:480px){#popup{padding:16px 16px 14px}.lead{font-size:14px}.meta{font-size:12px}}
-@media(prefers-reduced-motion:no-preference){#popup{animation:appear .12s ease-out}}@keyframes appear{from{transform:scale(.97);opacity:.6}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:no-preference){#popup,#about{animation:appear .12s ease-out}}@keyframes appear{from{transform:scale(.97);opacity:.6}to{transform:scale(1);opacity:1}}
+#cap{position:fixed;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);height:var(--cap);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px;font:13px/1.4 Arial,Helvetica,sans-serif;color:var(--quiet);white-space:nowrap}
+#cap[hidden],#about-layer[hidden]{display:none}
+#cap button{height:var(--cap);min-width:44px;border:0;padding:0;background:transparent;color:inherit;font:inherit;text-align:right;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.wide{display:none}
+@media(min-width:760px){#cap{display:grid;grid-template-columns:1fr auto 1fr}#cap .wide{display:inline}#cap-end{justify-self:end}#cap-dates{margin-right:24px}}
+#about-layer{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:minmax(0,100%);place-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:rgb(0 0 0 / .76)}
+#about{position:relative;width:min(100%,440px);max-height:100%;overflow:auto;padding:18px 18px 12px;background:var(--ink);color:var(--paper);outline:1px solid rgb(245 243 238 / .22);outline-offset:-1px;font:14px/1.5 Arial,Helvetica,sans-serif}
+#about h1{margin:0 36px 2px 0;font:400 12px/1.3 Arial,Helvetica,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#about-dates{margin:0 36px 14px 0;font-size:12px;opacity:.75}
+#about p{margin-top:0;margin-bottom:11px}
+#about a{color:inherit;text-underline-offset:2px}
+#about-links a{display:inline-block;padding:10px 0;margin-right:18px}
+#about-first{display:block;min-height:44px;border:0;padding:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#about-close{position:absolute;top:2px;right:4px;width:44px;height:44px;border:0;padding:0;background:transparent;color:inherit;font:24px/1 Arial,sans-serif;cursor:pointer}
+#cap button:focus-visible,#about a:focus-visible,#about button:focus-visible,#about:focus-visible{outline:2px solid var(--paper);outline-offset:-2px}
 </style></head><body>
 <main id="field" role="group" aria-describedby="field-desc"></main>
 <p id="field-desc" class="sr"></p>
 <p id="fail" role="alert" hidden></p>
+<footer id="cap" hidden><span class="wide">The Black Square</span><span>Each square opens a record</span><span id="cap-end"><span class="wide" id="cap-dates"></span><button id="about-open" type="button" aria-haspopup="dialog">About</button></span></footer>
 <noscript><p style="position:fixed;left:0;right:0;top:0;margin:0;padding:12px 16px;font:14px/1.4 Arial,Helvetica,sans-serif;color:#f5f3ee;background:#a51f35">The Black Square needs JavaScript to show its 1,887 marks.</p></noscript>
+<div id="about-layer" hidden><section id="about" role="dialog" aria-modal="true" aria-labelledby="about-title">
+<button id="about-close" type="button" aria-label="Close">×</button>
+<h1 id="about-title">The Black Square</h1>
+<p id="about-dates"></p>
+<p>A square is a small thing. It takes up little room and asks for little attention. But here, each one has something to tell.</p>
+<p>The grey squares are observations gathered from reports of damage, disruption and attacks affecting Ukraine’s infrastructure and services. An observation is not necessarily an attack, nor does it represent a damaged site. One event may leave several observations behind. Some accounts remain uncertain, and some questions are still open.</p>
+<p>The red squares are deaths entered in the working ledger. Each square stands for one person. The ledger is a record under examination, not a claim that every loss has already been counted.</p>
+<p>The squares follow the calendar, from bottom right to top left. Within each day, observations come before deaths. This is why the red sometimes gathers in bands. The arrangement has its own order, and that order should not be mistaken for the order in which events unfolded.</p>
+<p>There are two measures of the dead: the working ledger and the public minimum. They serve different purposes and should not be confused.</p>
+<p><span id="about-figures"></span> <a href="https://abdymok.github.io/40/method/" target="_blank" rel="noopener noreferrer">Method</a></p>
+<p>The field will be updated with more black and red squares only twice more: next week, and just before the new year, when this record of 90 days closes.</p>
+<p>This record is incomplete. It can only be as faithful as the evidence allows. Its purpose is not to make the war look orderly, but to keep an account of what can be established, and to leave a trace back to the evidence.</p>
+<p>A square opens onto a record. A record opens onto a source. The rest is for the reader to examine.</p>
+<p id="about-links"><a href="https://abdymok.github.io/the-ladder/" target="_blank" rel="noopener noreferrer">The Ladder</a> <a href="https://abdymok.github.io/40/articles/critical-infrastructure-damage.html" target="_blank" rel="noopener noreferrer">Chronology</a> <a href="https://abdymok.github.io/" target="_blank" rel="noopener noreferrer">ukraine@war</a></p>
+
+</section></div>
 <div id="popup-layer" hidden><section id="popup" role="dialog" aria-modal="true" aria-labelledby="popup-head">
 <button id="close" type="button" aria-label="Close">×</button>
 <p id="popup-head"></p><div id="popup-body" tabindex="0"></div><p id="popup-note"></p><p id="project-note" class="meta">Companion view: <a href="https://abdymok.github.io/the-ladder/">The Ladder</a>. Both records draw on the same ukraine@war chronology and source datasets.</p>
@@ -232,6 +264,28 @@ field.addEventListener("keydown",e=>{
   else return;
   e.preventDefault();setActive(p);buttons[placement[p]].focus({preventScroll:true});
 });
+
+// Caption strip and About panel. Dates and figures come from the embedded data.
+const cap=$("cap"),aboutLayer=$("about-layer"),about=$("about"),aboutOpen=$("about-open");
+const longDate=(d,year)=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",Object.assign({day:"numeric",month:"long",timeZone:"UTC"},year?{year:"numeric"}:{}));
+const firstDate=recordDate(ALL[placement[0]]),lastDate=recordDate(ALL[placement[TOTAL-1]]);
+const range=longDate(firstDate,firstDate.slice(0,4)!==lastDate.slice(0,4))+" – "+longDate(lastDate,true);
+$("cap-dates").textContent=range;
+$("about-dates").textContent=range;
+$("about-figures").textContent="As of "+longDate(DATA.meas.pmAsOf,false)+" there are "+fmt(OBS)+" observations and "+fmt(UNITS)+" deaths in the ledger. The public minimum, "+fmt(DATA.meas.pm)+", is a separate running figure built from dated updates. The difference of "+fmt(UNITS-DATA.meas.pm)+" is not a list of particular people.";
+cap.hidden=false;
+function openAbout(){field.inert=true;cap.inert=true;aboutLayer.hidden=false;about.scrollTop=0;$("about-close").focus({preventScroll:true})}
+function closeAbout(){aboutLayer.hidden=true;field.inert=false;cap.inert=false;aboutOpen.focus({preventScroll:true})}
+aboutOpen.addEventListener("click",openAbout);
+$("about-close").addEventListener("click",closeAbout);
+aboutLayer.addEventListener("click",e=>{if(e.target===aboutLayer)closeAbout()});
+about.addEventListener("keydown",e=>{
+  if(e.key!=="Tab")return;
+  const f=Array.from(about.querySelectorAll("button,a[href]")),first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!aboutLayer.hidden){e.preventDefault();closeAbout()}});
 
 window.addEventListener("resize",layout,{passive:true});
 layout();

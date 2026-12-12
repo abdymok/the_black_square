@@ -121,6 +121,28 @@ try {
     await page.locator("#close").click();
     await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
 
+    // Caption strip and About panel
+    const strip = await page.locator("#cap").boundingBox();
+    assert.ok(metrics.grid.bottom <= strip.y + 0.5, test.name + ": caption strip sits below the squares");
+    assert.equal(await page.locator("#cap").evaluate(el => el.scrollWidth <= el.clientWidth), true, test.name + ": caption fits on one line");
+    await page.locator("#about-open").click();
+    assert.equal(await page.locator("#about-layer").isVisible(), true, test.name + ": About opens");
+    assert.deepEqual(await page.locator("#about-links a").evaluateAll(links => links.map(a => a.href)), [
+      "https://abdymok.github.io/the-ladder/",
+      "https://abdymok.github.io/40/articles/critical-infrastructure-damage.html",
+      "https://abdymok.github.io/",
+    ]);
+    assert.match(await page.locator("#about-figures").innerText(), /1,281 observations and 606 deaths.*556.*difference of 50/);
+    await page.screenshot({ path: "artifacts/black-square-" + test.name + "-about.png" });
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#about-layer").isHidden(), true, test.name + ": Escape closes About");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "about-open", test.name + ": focus returns to About");
+    await page.locator("#about-open").click();
+    await page.locator("#about-first").click();
+    assert.equal(await page.locator("#popup-layer").isVisible(), true, test.name + ": first square opens from About");
+    await page.keyboard.press("Escape");
+    assert.match(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), /^Mark 1, /);
+
     assert.deepEqual(pageErrors, [], test.name + ": JavaScript errors");
     console.log(test.name + ": PASS " + JSON.stringify(metrics));
     await context.close();
