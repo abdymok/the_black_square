@@ -82,7 +82,7 @@ try {
     await page.locator("#guide-control").click();
     await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
     assert.match(await page.locator("#popup-body").innerText(), /Tap a square to inspect its record/i, test.name + ": guide instruction");
-    assert.match(await page.locator("#popup-body").innerText(), /Google Analytics \\(GA4\\)/i, test.name + ": analytics disclosure");
+    assert.match(await page.locator("#popup-body").innerText(), /Google Analytics \(GA4\)/i, test.name + ": analytics disclosure");
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
     assert.equal(metrics.sequenceDates.length, 1887, test.name + ": every mark has a date");
