@@ -98,10 +98,10 @@ placement.sort((a,b)=>{
   const x=ALL[a],y=ALL[b];
   if(x.type!==y.type)return x.type==="observation"?-1:1;
   if(x.type==="observation"){
-    return (x.o.so-y.o.so)||x.o.id.localeCompare(y.o.id);
+    return (x.o.so-y.o.so)||(x.o.id<y.o.id?-1:x.o.id>y.o.id?1:0);
   }
-  return x.u.inc.date.localeCompare(y.u.inc.date)
-    ||x.u.inc.id.localeCompare(y.u.inc.id)
+  return (x.u.inc.date<y.u.inc.date?-1:x.u.inc.date>y.u.inc.date?1:0)
+    ||(x.u.inc.id<y.u.inc.id?-1:x.u.inc.id>y.u.inc.id?1:0)
     ||(x.u.k-y.u.k);
 });
 const sequenceNumber=new Array(TOTAL);
