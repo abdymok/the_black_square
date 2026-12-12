@@ -49,7 +49,7 @@ class BuildTests(unittest.TestCase):
             '<meta name="description" content="An artwork of 1,825 selectable marks. Black marks">'
             '<meta property="og:description" content="1,825 selectable marks: 1,250 source observations and 575 documented deaths.">'
             '<noscript>The Black Square needs JavaScript to show its 1,825 marks.</noscript>'
-            '<script>const DATA={"obs":[],"inc":[],"meas":{},"meta":[],"sourceBlobSHAs":[]};\\n(()=>{'
+            '<script>const DATA={"obs":[],"inc":[],"meas":{},"meta":[],"sourceBlobSHAs":[]};\n(()=>{'
             'const TOTAL=1825,OBS=1250,UNITS=575; if(O.length!==OBS||I.length!==247)</script>'
         )
         rendered = render_html(html, data)
@@ -59,7 +59,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn("const TOTAL=3,OBS=1,UNITS=2,INCIDENTS=1;", rendered)
         self.assertIn("I.length!==INCIDENTS", rendered)
         self.assertIn('"sourceInventoryBlobSHA":"abc"', rendered)
-        embedded = rendered.split("const DATA=", 1)[1].split(";\\n(()=>{", 1)[0]
+        embedded = rendered.split("const DATA=", 1)[1].split(";\n(()=>{", 1)[0]
         self.assertEqual(json.loads(embedded)["obs"][0]["id"], "o1")
 
     def test_count_validation_rejects_mismatch(self):
