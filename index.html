@@ -107,7 +107,7 @@ function addRecordNote(parent,value){
 }
 $("field-desc").textContent=fmt(TOTAL)+" selectable marks. "+NOTE_OBS+" "+NOTE_UNIT+" Reading order runs from bottom-right to top-left. Use arrow keys to move between marks and Enter to open a record.";
 $("orientation-counts").textContent=fmt(TOTAL)+" marks · black "+fmt(OBS)+" source observations ("+fmt(O.filter(x=>x.review==="approved").length)+" approved; "+fmt(O.filter(x=>x.review!=="approved").length)+" held for review) · red "+fmt(UNITS)+" deaths in the working ledger.";
-$("orientation-order").textContent="Bottom-right to top-left. Within each date, observations precede death units. Public minimum: "+fmt(DATA.meas.pm)+" through "+DATA.meas.pmAsOf+"; separate from the working ledger."; 
+$("orientation-order").textContent="Bottom-right to top-left. Within each date: observations by source order, then death units by incident and unit. Public minimum: "+fmt(DATA.meas.pm)+" through "+DATA.meas.pmAsOf+"; separate from the working ledger."; 
 field.setAttribute("aria-label","The Black Square, "+fmt(TOTAL)+" marks");
 
 // One shared chronology: observation date and incident date are the common ordering key.
