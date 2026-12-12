@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const url = process.env.TEST_URL || "http://127.0.0.1:8000/index.html?seed=ukraine-war-2026-12-12";
+const url = process.env.TEST_URL || "http://127.0.0.1:8000/index.html";
 const cases = [
   { name: "320x568", width: 320, height: 568, touch: false },
   { name: "375x812", width: 375, height: 812, touch: false },
@@ -40,6 +40,23 @@ try {
       red: document.querySelectorAll("#field .mark.red").length,
       black: document.querySelectorAll("#field .mark:not(.red)").length,
       label: document.getElementById("field").getAttribute("aria-label"),
+      firstMarkLabel: document.querySelector("#field .mark").getAttribute("aria-label"),
+      first: document.querySelector("#field .mark").getBoundingClientRect().toJSON(),
+      second: document.querySelectorAll("#field .mark")[1].getBoundingClientRect().toJSON(),
+      last: document.querySelectorAll("#field .mark")[1886].getBoundingClientRect().toJSON(),
+      field: document.getElementById("field").getBoundingClientRect().toJSON(),
+      grid: (() => {
+        const marks = Array.from(document.querySelectorAll("#field .mark"));
+        const rects = marks.map(el => el.getBoundingClientRect());
+        return {
+          left: Math.min(...rects.map(r => r.left)),
+          right: Math.max(...rects.map(r => r.right)),
+          top: Math.min(...rects.map(r => r.top)),
+          bottom: Math.max(...rects.map(r => r.bottom)),
+        };
+      })(),
+      sequenceDates: Array.from(document.querySelectorAll("#field .mark")).map(el => el.dataset.date),
+      sequenceKinds: Array.from(document.querySelectorAll("#field .mark")).map(el => el.dataset.kind),
     }));
 
     assert.equal(metrics.total, 1887, test.name + ": total mark count");
@@ -48,6 +65,16 @@ try {
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
     assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
+    assert.equal(metrics.sequenceDates.length, 1887, test.name + ": every mark has a date");
+    assert.equal(metrics.sequenceDates.every((date, i, dates) => i === 0 || dates[i - 1] <= date), true, test.name + ": one nondecreasing date sequence");
+    assert.equal(metrics.sequenceKinds.includes("observation") && metrics.sequenceKinds.includes("unit"), true, test.name + ": both record types share the sequence");
+    assert.match(metrics.firstMarkLabel, /^Mark 1, /, test.name + ": first mark exposes sequence number");
+    assert.ok(Math.abs(metrics.first.right - metrics.grid.right) < 1, test.name + ": first mark touches the grid's right edge");
+    assert.ok(Math.abs(metrics.first.bottom - metrics.grid.bottom) < 1, test.name + ": first mark touches the grid's bottom edge");
+    assert.equal(Math.abs(metrics.first.top - metrics.second.top) < 1, true, test.name + ": sequence initially moves left");
+    assert.equal(metrics.last.top < metrics.first.top, true, test.name + ": sequence rises toward the top");
+    assert.ok(Math.abs(metrics.last.left - metrics.grid.left) < 1, test.name + ": final mark touches the grid's left edge");
+    assert.ok(Math.abs(metrics.last.top - metrics.grid.top) < 1, test.name + ": final mark touches the grid's top edge");
 
     await page.screenshot({ path: "artifacts/black-square-" + test.name + ".png" });
 
@@ -67,14 +94,14 @@ try {
     const beforeFocus = await firstObservation.evaluate(el =>
       Array.prototype.indexOf.call(el.parentElement.children, el)
     );
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
     const afterFocus = await page.evaluate(() =>
       Array.prototype.indexOf.call(
         document.getElementById("field").children,
         document.activeElement
       )
     );
-    assert.notEqual(afterFocus, beforeFocus, test.name + ": arrow-key navigation");
+    assert.equal(afterFocus, beforeFocus + 1, test.name + ": left arrow follows the right-to-left sequence");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
     assert.ok((await page.locator("#popup-head").innerText()).length > 0, "Enter opens the focused mark");
