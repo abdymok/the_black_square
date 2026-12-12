@@ -37,6 +37,8 @@ class BuildTests(unittest.TestCase):
             "Two facilities are reported as an aggregate. The source does not identify either facility below region level."
         )
         self.assertIsNone(public_note("Do not create another record. Independent QC sample (seed 20261206): PASS."))
+        self.assertIsNone(public_note("No identity match is established; do not count multiple plants."))
+        self.assertIsNone(public_note("No address-level match is available; preserve as an attributed report."))
 
     def test_observation_mapping_publishes_sanitized_notes(self):
         source = {
