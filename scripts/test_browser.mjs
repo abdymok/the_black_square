@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const url = process.env.TEST_URL || "http://127.0.0.1:8000/index.html?seed=ukraine-war-2026-12-12";
+const url = process.env.TEST_URL || "http://127.0.0.1:8000/index.html";
 const cases = [
   { name: "320x568", width: 320, height: 568, touch: false },
   { name: "375x812", width: 375, height: 812, touch: false },
@@ -40,6 +40,10 @@ try {
       red: document.querySelectorAll("#field .mark.red").length,
       black: document.querySelectorAll("#field .mark:not(.red)").length,
       label: document.getElementById("field").getAttribute("aria-label"),
+      first: document.querySelector("#field .mark").getBoundingClientRect().toJSON(),
+      second: document.querySelectorAll("#field .mark")[1].getBoundingClientRect().toJSON(),
+      last: document.querySelectorAll("#field .mark")[1886].getBoundingClientRect().toJSON(),
+      firstDeathIndex: Array.from(document.querySelectorAll("#field .mark")).findIndex(el => el.classList.contains("red")),
     }));
 
     assert.equal(metrics.total, 1887, test.name + ": total mark count");
@@ -48,6 +52,11 @@ try {
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
     assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
+    assert.equal(metrics.firstDeathIndex, 1281, test.name + ": observations precede death units");
+    assert.equal(metrics.first.left > metrics.second.left, true, test.name + ": first sequence mark is bottom-right");
+    assert.equal(Math.abs(metrics.first.top - metrics.second.top) < 1, true, test.name + ": sequence initially moves left");
+    assert.equal(metrics.last.top < metrics.first.top, true, test.name + ": sequence rises toward the top");
+    assert.equal(metrics.last.left < metrics.second.left, true, test.name + ": final mark reaches the left side");
 
     await page.screenshot({ path: "artifacts/black-square-" + test.name + ".png" });
 
@@ -67,7 +76,7 @@ try {
     const beforeFocus = await firstObservation.evaluate(el =>
       Array.prototype.indexOf.call(el.parentElement.children, el)
     );
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
     const afterFocus = await page.evaluate(() =>
       Array.prototype.indexOf.call(
         document.getElementById("field").children,
