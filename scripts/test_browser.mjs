@@ -65,6 +65,9 @@ try {
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
     assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
+    assert.match(await page.locator("#orientation-counts").innerText(), /1,260 approved; 21 held for review/i, test.name + ": visible review caveat");
+    assert.match(await page.locator("#orientation-order").innerText(), /bottom-right to top-left.*separate from the working ledger/i, test.name + ": visible reading order and ledger distinction");
+    assert.equal(await page.locator("#analytics-note a").getAttribute("href"), "https://policies.google.com/privacy", test.name + ": visible analytics disclosure");
     assert.equal(metrics.sequenceDates.length, 1887, test.name + ": every mark has a date");
     assert.equal(metrics.sequenceDates.every((date, i, dates) => i === 0 || dates[i - 1] <= date), true, test.name + ": one nondecreasing date sequence");
     assert.equal(metrics.sequenceKinds.includes("observation") && metrics.sequenceKinds.includes("unit"), true, test.name + ": both record types share the sequence");
@@ -79,6 +82,10 @@ try {
     await page.screenshot({ path: "artifacts/black-square-" + test.name + ".png" });
 
     const firstObservation = page.locator("#field .mark:not(.red)").first();
+    if (!test.touch) {
+      await firstObservation.hover();
+      assert.match(await page.locator("#readout").innerText(), /Mark 0001.*1 Oct 2026.*source observation/i, test.name + ": hover readout follows the focused record");
+    }
     if (test.touch) {
       await firstObservation.tap();
       assert.equal(await page.locator("#popup-layer").isHidden(), true, test.name + ": first tap selects without opening");
