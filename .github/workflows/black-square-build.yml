@@ -1,0 +1,41 @@
+name: Black Square snapshot build
+
+on:
+  push:
+    branches:
+      - "publication/**"
+  pull_request:
+    branches:
+      - production
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Black Square
+        uses: actions/checkout@v4
+
+      - name: Check out frozen Ladder inputs
+        uses: actions/checkout@v4
+        with:
+          repository: abdymok/the-ladder
+          ref: 68043c55e772e312263b468dd60b8a2a800138d0
+          path: ladder
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test deterministic transformations
+        run: python -m unittest discover -s scripts -p "test_*.py"
+
+      - name: Verify embedded publication data
+        run: >-
+          python scripts/build.py
+          --ladder-dir ladder
+          --ladder-commit 68043c55e772e312263b468dd60b8a2a800138d0
+          --check
