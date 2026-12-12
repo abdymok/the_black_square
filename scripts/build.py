@@ -62,7 +62,8 @@ PUBLIC_NOTE_BLOCKLIST = (
     re.compile(r"\b(?:seed\s+\d+|closeout\b|pinned source\b|source entry\b)", re.I),
     re.compile(r"`|obs-\d{4}-\d{2}-\d{2}", re.I),
     re.compile(r"\bnot a second\b", re.I),
-    re.compile(r"\b(?:do not create|don't create|cross-link|independently audited|routine record approved)\b", re.I),
+    re.compile(r"\b(?:do not create|don't create|cross-link(?:ed)?|independently audited|routine record approved|source order\s+\d+|replaces the generic)\b", re.I),
+    re.compile(r"\bno second\b", re.I),
 )
 
 
