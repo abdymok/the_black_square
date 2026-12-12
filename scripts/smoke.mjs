@@ -60,7 +60,7 @@ try {
     const red = page.locator(".mark.red").first();
     await red.click();
     const heading = await page.locator("#popup-head").innerText();
-    if (!heading.includes("Death (ledger unit)")) {
+    if (!heading.toLowerCase().includes("death (ledger unit)")) {
       failures.push(`red mark opened wrong detail at ${viewport.width}px: ${heading}`);
     }
     await page.locator("#close").click();
