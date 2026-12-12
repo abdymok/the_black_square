@@ -47,8 +47,6 @@ try {
       second: document.querySelectorAll("#field .mark")[1].getBoundingClientRect().toJSON(),
       last: document.querySelectorAll("#field .mark")[1886].getBoundingClientRect().toJSON(),
       field: document.getElementById("field").getBoundingClientRect().toJSON(),
-      about: document.getElementById("about-control").getBoundingClientRect().toJSON(),
-      guide: document.getElementById("guide-control").getBoundingClientRect().toJSON(),
       grid: (() => {
         const marks = Array.from(document.querySelectorAll("#field .mark"));
         const rects = marks.map(el => el.getBoundingClientRect());
@@ -65,7 +63,7 @@ try {
 
     assert.equal(metrics.total, 1887, test.name + ": total mark count");
     assert.equal(metrics.red, 606, test.name + ": red death marks");
-    assert.equal(metrics.black, 1281, test.name + ": black source marks");
+    assert.equal(metrics.black, 1281, test.name + ": grey source marks");
     assert.equal(metrics.observationColor, "rgb(112, 112, 112)", test.name + ": observation luminance cue");
     assert.equal(metrics.deathColor, "rgb(128, 24, 39)", test.name + ": single restrained crimson");
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
@@ -73,24 +71,11 @@ try {
     assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
     assert.equal(await page.locator("#orientation").isVisible(), false, test.name + ": no fixed header");
     assert.equal(await page.locator("#surface-footer").isVisible(), false, test.name + ": no fixed footer");
-    assert.match(await page.locator("#guide-control").innerText(), /Tap to inspect.*GA4 analytics/i, test.name + ": compact guide tile");
-    await page.locator("#about-control").click();
-    await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
-    assert.match(await page.locator("#popup-body").innerText(), /source observations and a working ledger of deaths/i, test.name + ": About tile opens explanation");
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
-    await page.locator("#guide-control").click();
-    await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
-    assert.match(await page.locator("#popup-body").innerText(), /Tap a square to inspect its record/i, test.name + ": guide instruction");
-    assert.match(await page.locator("#popup-body").innerText(), /Google Analytics \(GA4\)/i, test.name + ": analytics disclosure");
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
+    assert.equal(await page.locator(".utility").count(), 0, test.name + ": no utility squares");
     assert.equal(metrics.sequenceDates.length, 1887, test.name + ": every mark has a date");
     assert.equal(metrics.sequenceDates.every((date, i, dates) => i === 0 || dates[i - 1] <= date), true, test.name + ": one nondecreasing date sequence");
     assert.equal(metrics.sequenceKinds.includes("observation") && metrics.sequenceKinds.includes("unit"), true, test.name + ": both record types share the sequence");
     assert.match(metrics.firstMarkLabel, /^Mark 0001, \d+ [A-Z][a-z]{2} 2026, source observation, /, test.name + ": accessible label includes sequence, date and type");
-    assert.ok(metrics.about.width > metrics.first.width * 2.4 && metrics.about.width < metrics.first.width * 2.6, test.name + ": About control is 2.5 marks wide");
-    assert.ok(metrics.guide.width > metrics.first.width * 2.4 && metrics.guide.width < metrics.first.width * 2.6, test.name + ": guide control is 2.5 marks wide");
     assert.ok(Math.abs(metrics.first.bottom - metrics.grid.bottom) < 1, test.name + ": first mark touches the grid's bottom edge");
     assert.equal(Math.abs(metrics.first.top - metrics.second.top) < 1, true, test.name + ": sequence initially moves left");
     assert.equal(metrics.last.top < metrics.first.top, true, test.name + ": sequence rises toward the top");
