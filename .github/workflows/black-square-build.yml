@@ -39,3 +39,27 @@ jobs:
           --ladder-dir ladder
           --ladder-commit 68043c55e772e312263b468dd60b8a2a800138d0
           --check
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Chromium and Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Serve the exact pull-request files
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/black-square-http.log 2>&1 &
+          echo $! >/tmp/black-square-http.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/black-square-http.log
+          exit 1
+
+      - name: Browser smoke at phone and desktop sizes
+        run: node scripts/smoke.mjs
