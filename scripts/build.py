@@ -17,7 +17,7 @@ INVENTORY_FILE = "source-inventory-v1.3.jsonl"
 
 
 def git_blob_sha(raw: bytes) -> str:
-    header = b"blob " + str(len(raw)).encode("ascii") + b"\\0"
+    header = b"blob " + str(len(raw)).encode("ascii") + b"\0"
     return hashlib.sha1(header + raw).hexdigest()
 
 
@@ -303,7 +303,7 @@ def main() -> int:
             actual.splitlines(), expected.splitlines(),
             fromfile="index.html", tofile="generated index.html", n=2,
         )
-        print("\\n".join(list(diff)[:80]))
+        print("\n".join(list(diff)[:80]))
         print("Black Square snapshot check failed.", file=sys.stderr)
         return 1
 
