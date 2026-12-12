@@ -70,13 +70,16 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 <button id="about-close" type="button" aria-label="Close">×</button>
 <h1 id="about-title">The Black Square</h1>
 <p id="about-dates"></p>
-<p>Each grey square is one observation from the chronology: something reported damaged, disrupted or targeted, or noted as context, in infrastructure and services. One report can produce several squares, so they do not count sites or attacks. A few are still under review.</p>
-<p>Each red square is one death in a working ledger. Military deaths are not counted.</p>
-<p>The squares run by date from bottom right to top left. Each day’s observations come first and its deaths follow, which makes the bands. The order within a day is not the order of events.</p>
+<p>A square is a small thing. It takes up little room and asks for little attention. But here, each one has something to tell.</p>
+<p>The grey squares are observations gathered from reports of damage, disruption and attacks affecting Ukraine’s infrastructure and services. An observation is not necessarily an attack, nor does it represent a damaged site. One event may leave several observations behind. Some accounts remain uncertain, and some questions are still open.</p>
+<p>The red squares are deaths entered in the working ledger. Each square stands for one person. The ledger is a record under examination, not a claim that every loss has already been counted.</p>
+<p>The squares follow the calendar, from bottom right to top left. Within each day, observations come before deaths. This is why the red sometimes gathers in bands. The arrangement has its own order, and that order should not be mistaken for the order in which events unfolded.</p>
+<p>There are two measures of the dead: the working ledger and the public minimum. They serve different purposes and should not be confused.</p>
 <p><span id="about-figures"></span> <a href="https://abdymok.github.io/40/method/" target="_blank" rel="noopener noreferrer">Method</a></p>
-<p>The record is selective and incomplete.</p>
+<p>This record is incomplete. It can only be as faithful as the evidence allows. Its purpose is not to make the war look orderly, but to keep an account of what can be established, and to leave a trace back to the evidence.</p>
+<p>A square opens onto a record. A record opens onto a source. The rest is for the reader to examine.</p>
 <p id="about-links"><a href="https://abdymok.github.io/the-ladder/" target="_blank" rel="noopener noreferrer">The Ladder</a> <a href="https://abdymok.github.io/40/articles/critical-infrastructure-damage.html" target="_blank" rel="noopener noreferrer">Chronology</a> <a href="https://abdymok.github.io/" target="_blank" rel="noopener noreferrer">ukraine@war</a></p>
-<button id="about-first" type="button">Begin with the first square →</button>
+
 </section></div>
 <div id="popup-layer" hidden><section id="popup" role="dialog" aria-modal="true" aria-labelledby="popup-head">
 <button id="close" type="button" aria-label="Close">×</button>
@@ -275,7 +278,6 @@ function closeAbout(){aboutLayer.hidden=true;field.inert=false;cap.inert=false;a
 aboutOpen.addEventListener("click",openAbout);
 $("about-close").addEventListener("click",closeAbout);
 aboutLayer.addEventListener("click",e=>{if(e.target===aboutLayer)closeAbout()});
-$("about-first").addEventListener("click",()=>{aboutLayer.hidden=true;cap.inert=false;setActive(0);openRecord(placement[0])});
 about.addEventListener("keydown",e=>{
   if(e.key!=="Tab")return;
   const f=Array.from(about.querySelectorAll("button,a[href]")),first=f[0],last=f[f.length-1];
