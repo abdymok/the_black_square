@@ -1,0 +1,92 @@
+{
+  "snapshot_id": "ukraine-at-war-2026-12-12",
+  "publication_date": "2026-12-12",
+  "ladder_repository": "abdymok/the-ladder",
+  "ladder_commit": "68043c55e772e312263b468dd60b8a2a800138d0",
+  "black_square_repository": "abdymok/the_black_square",
+  "black_square_base_branch": "production",
+  "black_square_base_commit": "2291d0ccde956e44b6b77cdc12c414b4609e5c60",
+  "canonical_register": {
+    "repository": "abdymok/40",
+    "branch": "main",
+    "commit": "f58bab7130ab1244882b61a1d8f16a15e73ef677",
+    "path": "fatality-ledger/incidents.json",
+    "blob_sha": "312868e03bfe74e6ed71a927759e714ff9e50d55",
+    "method_path": "method/index.html",
+    "method_blob_sha": "5aaf097d1bf21f525bcfeb8d50fb4ac06bceb594"
+  },
+  "inventory": {
+    "repository": "abdymok/ukraine-war-register",
+    "path": "data/inventory/source-inventory-v1.3.jsonl",
+    "version": "v1.3",
+    "blob_sha": "b4ef5fec5c80eb3bc708defcef7731ee7962b25e",
+    "records": 629
+  },
+  "observation_feeds": [
+    {
+      "month": "2026-10",
+      "path": "data/exports/ladder/sector-asset-observations-2026-10.json",
+      "dataset_id": "sector-asset-observations-2026-10",
+      "dataset_version": "2026-12-12-r3",
+      "blob_sha": "cbad59c8ecb8cfc7c4d6ab256cfe9a9981574abe",
+      "chronology_commit": "853fe5f471ab36603bc0fd50f1ba59f5db91e178",
+      "observation_commit": "8e6d0e1fc3721ad03c11eb7f45601532dd8b3d4e",
+      "count": 321,
+      "approved": 315,
+      "review": 6
+    },
+    {
+      "month": "2026-11",
+      "path": "data/exports/ladder/sector-asset-observations-2026-11.json",
+      "dataset_id": "sector-asset-observations-2026-11",
+      "dataset_version": "2026-12-12-r3",
+      "blob_sha": "9ecf4875f182ac6547d974bf778594b2b18799bf",
+      "chronology_commit": "853fe5f471ab36603bc0fd50f1ba59f5db91e178",
+      "observation_commit": "39dfe5ad216905c5f74449bedfcd6b795492230f",
+      "count": 770,
+      "approved": 766,
+      "review": 4
+    },
+    {
+      "month": "2026-12",
+      "path": "data/exports/ladder/sector-asset-observations-2026-12.json",
+      "dataset_id": "sector-asset-observations-2026-12",
+      "dataset_version": "2026-12-12-r5",
+      "blob_sha": "5dd745a682ceb8b97a89d82e53b9c53bac462a1b",
+      "chronology_commit": "f58bab7130ab1244882b61a1d8f16a15e73ef677",
+      "observation_commit": "e0bdcac99543a86433a26edd079a760ba534ca43",
+      "count": 190,
+      "approved": 179,
+      "review": 11
+    }
+  ],
+  "fatality_feed": {
+    "path": "data/exports/ladder/fatality-register-current-2026-12-12.json",
+    "dataset_id": "fatality-register-current-2026-12-12",
+    "dataset_version": "2026-12-12-r1",
+    "blob_sha": "22b8d04e6e1ec0d137cba6d13e6664be3406c9b1",
+    "register_commit": "f58bab7130ab1244882b61a1d8f16a15e73ef677",
+    "register_blob_sha": "312868e03bfe74e6ed71a927759e714ff9e50d55",
+    "incidents": 252,
+    "deaths": 606,
+    "public_minimum": 556,
+    "public_minimum_as_of": "2026-12-12"
+  },
+  "expected": {
+    "observations": 1281,
+    "approved_observations": 1260,
+    "review_observations": 21,
+    "incidents": 252,
+    "documented_deaths": 606,
+    "total_marks": 1887,
+    "public_minimum": 556,
+    "public_minimum_as_of": "2026-12-12",
+    "scope_deaths": {
+      "civilian": 528,
+      "non_combatant_security_personnel": 1,
+      "non_combatant_emergency_personnel": 4,
+      "mixed_non_combatant": 72,
+      "unresolved": 1
+    }
+  }
+}
