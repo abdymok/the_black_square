@@ -14,14 +14,15 @@
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
 body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 
-#field{position:fixed;inset:48px env(safe-area-inset-right,0px) 62px env(safe-area-inset-left,0px);top:calc(env(safe-area-inset-top,0px) + 48px);bottom:calc(env(safe-area-inset-bottom,0px) + 62px);z-index:1;display:grid;gap:var(--gap);place-content:center;overflow:hidden}
+#field{position:fixed;inset:0;z-index:1;display:grid;gap:var(--gap);place-content:center;overflow:hidden}
 .mark{display:block;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:#707070;box-shadow:inset 1px 1px 0 rgb(245 243 238 / .22);cursor:pointer;touch-action:auto;-webkit-tap-highlight-color:transparent}
+.utility{z-index:3;display:grid;place-items:center;align-self:center;justify-self:center;border:0;border-radius:0;padding:2px;background:#9A7945;color:#0b0b0b;font:600 7px/1.05 Arial,Helvetica,sans-serif;text-align:center;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}.utility span{display:block;max-width:100%;overflow-wrap:anywhere}.utility:focus-visible{outline:2px solid var(--paper);outline-offset:-3px}#guide-control{background:#536878;color:#fff}
 .mark.red{background:var(--red);box-shadow:none}
 .mark.selected{outline:1px solid var(--paper);outline-offset:-1px;z-index:1}
-#orientation{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:2;padding:7px 12px 5px;background:#000;color:var(--paper);font:11px/1.35 Arial,Helvetica,sans-serif}
+#orientation{display:none}
 #orientation p{margin:0}
 #orientation .orientation-title{margin-bottom:2px;letter-spacing:.08em;text-transform:uppercase}
-#surface-footer{position:fixed;right:0;bottom:env(safe-area-inset-bottom,0px);left:0;z-index:2;display:grid;gap:1px;padding:4px 12px 5px;background:#000;color:var(--paper);font:11px/1.3 Arial,Helvetica,sans-serif}
+#surface-footer{display:none}
 #surface-footer p{margin:0;min-height:14px}
 #analytics-note a{display:inline-block;min-height:24px;padding:4px 0;color:inherit;text-decoration:underline;text-underline-offset:2px}
 #readout{overflow-wrap:anywhere;max-height:28px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
@@ -51,7 +52,7 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 .record-note p{margin:7px 0 0;overflow-wrap:anywhere}
 #close{position:absolute;top:2px;right:4px;width:44px;height:44px;border:0;padding:0;background:transparent;color:inherit;font:24px/1 Arial,sans-serif;cursor:pointer}
 #close:focus-visible,#popup a:focus-visible,#popup-body:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
-@media(max-width:480px){#orientation{font-size:10px;line-height:1.3;padding:6px 10px 5px}#field{top:calc(env(safe-area-inset-top,0px) + 94px);bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}#popup{padding:16px 16px 14px}.lead{font-size:14px}.meta{font-size:12px}}
+@media(max-width:480px){#popup{padding:16px 16px 14px}.lead{font-size:14px}.meta{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){#popup{animation:appear .12s ease-out}}@keyframes appear{from{transform:scale(.97);opacity:.6}to{transform:scale(1);opacity:1}}
 </style></head><body>
 <header id="orientation" aria-label="About the Black Square">
@@ -59,8 +60,8 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 <p id="orientation-counts"></p>
 <p id="orientation-order"></p>
 </header>
-<main id="field" role="group" aria-describedby="field-desc"></main>
-<p id="field-desc" class="sr"></p>
+<main id="field" role="group" aria-describedby="field-desc"><button id="about-control" class="utility" type="button" aria-label="About the Black Square"><span>About</span></button><button id="guide-control" class="utility" type="button" aria-label="Tap a square to inspect its record. Visitor analytics: Google Analytics GA4."><span>Tap to inspect<br>GA4 analytics</span></button></main>
+<p id="field-desc" class="sr"></p><p id="readout" class="sr" aria-live="polite"></p>
 <p id="fail" role="alert" hidden></p>
 <footer id="surface-footer">
 <p id="readout" aria-live="polite">Select a mark to inspect its record.</p>
@@ -77,7 +78,7 @@ const DATA={"obs":[{"id":"obs-2026-10-31-dnipropetrovsk-energy-attack-01","entry
 (()=>{
 const TOTAL=1887,OBS=1281,UNITS=606,INCIDENTS=252;
 const $=id=>document.getElementById(id);
-const field=$("field"),layer=$("popup-layer"),popup=$("popup"),head=$("popup-head"),bodyEl=$("popup-body"),noteEl=$("popup-note"),closeButton=$("close"),fail=$("fail");
+const field=$("field"),layer=$("popup-layer"),popup=$("popup"),head=$("popup-head"),bodyEl=$("popup-body"),noteEl=$("popup-note"),closeButton=$("close"),fail=$("fail"),aboutControl=$("about-control"),guideControl=$("guide-control");
 
 function showFailure(msg){fail.textContent=msg;fail.hidden=false}
 
@@ -185,34 +186,41 @@ placement.forEach(n=>fragment.appendChild(buttons[n]));field.appendChild(fragmen
 buttons[placement[0]].tabIndex=0;
 
 function layout(){
-  const w=field.clientWidth,h=field.clientHeight,gap=1;
+  const w=field.clientWidth,h=field.clientHeight,gap=1,reserve=18;
   if(!w||!h)return;
-  let best={size:0,cols:1,rows:TOTAL};
-  for(let c=1;c<=TOTAL;c++){const rows=Math.ceil(TOTAL/c),size=Math.min((w-gap*(c-1))/c,(h-gap*(rows-1))/rows);if(size>best.size)best={size,cols:c,rows}}
+  let best={size:0,cols:7,rows:Math.ceil((TOTAL+reserve)/7)};
+  for(let c=7;c<=Math.ceil(Math.sqrt((TOTAL+reserve)*w/h)*3);c++){
+    const rows=Math.ceil((TOTAL+reserve)/c),size=Math.min((w-gap*(c-1))/c,(h-gap*(rows-1))/rows);
+    if(size>best.size)best={size,cols:c,rows};
+  }
   cols=best.cols;
   const dpr=window.devicePixelRatio||1;
   const tileSize=Math.max(1/dpr,Math.floor(best.size*dpr)/dpr);
   field.style.gridTemplateColumns="repeat("+best.cols+","+tileSize+"px)";
   field.style.gridTemplateRows="repeat("+best.rows+","+tileSize+"px)";
   field.style.gap=gap+"px";
-  // Preserve the single sequence: bottom-right to top-left, with a left-aligned partial top row.
-  const remainder=TOTAL%best.cols;
-  const completeCount=TOTAL-remainder;
-  placement.forEach((n,p)=>{
-    let row,col;
-    if(remainder&&p>=completeCount){
-      const offset=p-completeCount;
-      col=remainder-1-offset;row=0;
-      buttons[n].style.gridColumn=String(remainder-offset);
-      buttons[n].style.gridRow="1";
-    }else{
-      col=best.cols-1-(p%best.cols);
-      row=best.rows-1-Math.floor(p/best.cols);
-      buttons[n].style.gridColumn=String(best.cols-(p%best.cols));
-      buttons[n].style.gridRow=String(best.rows-Math.floor(p/best.cols));
+  const slots=[];
+  for(let row=best.rows-1;row>=0;row--){
+    for(let col=best.cols-1;col>=0;col--){
+      const controlZone=row>=best.rows-3&&(col<3||col>=best.cols-3);
+      if(!controlZone)slots.push({row,col});
     }
+  }
+  if(slots.length<TOTAL)return;
+  placement.forEach((n,p)=>{
+    const {row,col}=slots[p];
+    buttons[n].style.gridColumn=String(col+1);
+    buttons[n].style.gridRow=String(row+1);
     gridCoords[p]={row,col};
   });
+  const controlSize=tileSize*2.5;
+  [aboutControl,guideControl].forEach(el=>{
+    el.style.width=controlSize+"px";el.style.height=controlSize+"px";
+    el.style.fontSize=Math.max(5,Math.min(8,tileSize*.55))+"px";
+    el.style.gridRow=(best.rows-2)+" / span 3";
+  });
+  aboutControl.style.gridColumn="1 / span 3";
+  guideControl.style.gridColumn=(best.cols-2)+" / span 3";
 }
 
 // Popup content
@@ -228,7 +236,7 @@ const EVID={official_only:"Official sources only",media_reported:"Media reported
 function obsDate(o){const m=/\d{4}-\d{2}-\d{2}/.exec(o.entry);return m?dateLabel(m[0]):displayDate({type:"observation",o})}
 
 function render(n){
-  const x=ALL[n];bodyEl.textContent="";
+  const x=ALL[n];noteEl.hidden=false;$("project-note").hidden=false;bodyEl.textContent="";
   if(x.type==="observation"){
     const o=x.o;
     if(o.review!=="approved")add(bodyEl,"p","flag","Held in review. This observation is not yet approved.");
@@ -255,6 +263,22 @@ function render(n){
   head.textContent=String(sequenceNumber[n]).padStart(4,"0")+" — "+(x.type==="unit"?"Death (ledger unit)":"Source observation");
   popup.classList.toggle("red",x.type==="unit");
 }
+function openInfo(kind){
+  bodyEl.textContent="";noteEl.hidden=true;$("project-note").hidden=true;popup.classList.remove("red");
+  if(kind==="about"){
+    head.textContent="About the Black Square";
+    add(bodyEl,"p","lead","A record of Russia’s war against Ukraine, built from source observations and a working ledger of deaths.");
+    add(bodyEl,"p","meta","Grey marks are source observations. Red marks are deaths in the working ledger. Each square opens its underlying record and sources.");
+    add(bodyEl,"p","meta","The marks share one date-ordered sequence, read from bottom-right to top-left.");
+  }else{
+    head.textContent="How to inspect";
+    add(bodyEl,"p","lead","Tap a square to inspect its record.");
+    add(bodyEl,"p","meta","Visitor analytics: Google Analytics (GA4).");
+  }
+  field.inert=true;layer.hidden=false;popup.scrollTop=0;closeButton.focus({preventScroll:true});
+}
+aboutControl.addEventListener("click",()=>openInfo("about"));
+guideControl.addEventListener("click",()=>openInfo("guide"));
 function openRecord(n){
   if(n<0||n>=TOTAL)return;
   setSelected(n,false);render(n);
