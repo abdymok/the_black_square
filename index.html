@@ -10,13 +10,13 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VHP16V6HE8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-VHP16V6HE8',{linker:{domains:['abdymok.substack.com']}});</script>
 <style>
-:root{color-scheme:dark;--paper:#f5f3ee;--ink:#0b0b0b;--red:#a51f35;--gap:1px}
+:root{color-scheme:dark;--paper:#f5f3ee;--ink:#0b0b0b;--red:#801827;--gap:1px}
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
 body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 
 #field{position:fixed;inset:48px env(safe-area-inset-right,0px) 42px env(safe-area-inset-left,0px);top:calc(env(safe-area-inset-top,0px) + 48px);bottom:calc(env(safe-area-inset-bottom,0px) + 42px);z-index:1;display:grid;gap:var(--gap);place-content:center;overflow:hidden}
-.mark{display:block;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:#555;box-shadow:inset 1px 1px 0 rgb(245 243 238 / .22);cursor:pointer;touch-action:auto;-webkit-tap-highlight-color:transparent}
-.mark.red{background:#751323;box-shadow:none}
+.mark{display:block;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:#707070;box-shadow:inset 1px 1px 0 rgb(245 243 238 / .22);cursor:pointer;touch-action:auto;-webkit-tap-highlight-color:transparent}
+.mark.red{background:var(--red);box-shadow:none}
 .mark.selected{outline:1px solid var(--paper);outline-offset:-1px;z-index:1}
 #orientation{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:2;padding:7px 12px 5px;background:#000;color:var(--paper);font:11px/1.35 Arial,Helvetica,sans-serif}
 #orientation p{margin:0}
@@ -225,7 +225,7 @@ function links(parent,items){
 function host(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return"source"}}
 const QC={not_sampled:"not sampled",audited_pass:"audited, passed",audited_flag:"audited, flagged"};
 const EVID={official_only:"Official sources only",media_reported:"Media reported",official_and_media:"Official and media reports"};
-function obsDate(o){const m=/\d{4}-\d{2}-\d{2}/.exec(o.entry);return m?m[0]:o.sourceMonth}
+function obsDate(o){const m=/\d{4}-\d{2}-\d{2}/.exec(o.entry);return m?dateLabel(m[0]):displayDate({type:"observation",o})}
 
 function render(n){
   const x=ALL[n];bodyEl.textContent="";
