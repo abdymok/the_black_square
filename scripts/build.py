@@ -297,12 +297,12 @@ def render_html(html: str, data: dict[str, Any]) -> str:
         updated, "noscript count"
     )
     updated = check_once(
-        r'const TOTAL=[0-9,]+,OBS=[0-9,]+,UNITS=[0-9,]+;',
+        r'const TOTAL=[0-9,]+,OBS=[0-9,]+,UNITS=[0-9,]+(?:,INCIDENTS=[0-9,]+)?;',
         f'const TOTAL={total},OBS={obs_count},UNITS={units},INCIDENTS={incidents};',
         updated, "runtime count constants"
     )
     updated = check_once(
-        r'if\(O\.length!==OBS\|\|I\.length!==[0-9,]+\)',
+        r'if\(O\.length!==OBS\|\|I\.length!==(?:[0-9,]+|INCIDENTS)\)',
         'if(O.length!==OBS||I.length!==INCIDENTS)',
         updated, "runtime incident-count check"
     )
