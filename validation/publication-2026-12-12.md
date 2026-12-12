@@ -29,7 +29,7 @@ The 606 working-register total and 556 public minimum are separate measures. The
 - ukraine@war Pages deployment: passed, run 48927267576
 - The Ladder deployment: passed, run 48923629026
 - Black Square generator unit tests and pinned-input verification: passed in run 48928061750
-- Black Square responsive browser audit: in progress in run 48928061750
+- Black Square responsive browser audit: passed in run 48928061750 at 320×568, 375×812, 414×896 touch and 1440×900. All viewports rendered 1,887 marks with no horizontal or vertical overflow. Screenshot artifact: 16595544986
 - Black Square Pages deployment for the updated production branch: pending confirmation
 
 The chronology documentation correction is merged after the frozen data snapshot. It changes the running explanation and audit trail, not the canonical incident JSON or the pinned feed inputs.
