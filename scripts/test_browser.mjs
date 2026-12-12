@@ -97,7 +97,7 @@ try {
       await firstObservation.tap();
     } else await firstObservation.click();
     await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
-    assert.match(await page.locator("#popup-head").innerText(), /SOURCE OBSERVATION/i);
+    assert.match(await page.locator("#popup-head").innerText(), /^0001 .*SOURCE OBSERVATION/i);
     assert.equal(
       await page.locator("#project-note a").getAttribute("href"),
       "https://abdymok.github.io/the-ladder/"
