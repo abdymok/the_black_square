@@ -42,6 +42,12 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 #close:focus-visible,#popup a:focus-visible,#popup-body:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
 @media(max-width:480px){#popup{padding:16px 16px 14px}.lead{font-size:14px}.meta{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){#popup{animation:appear .12s ease-out}}@keyframes appear{from{transform:scale(.97);opacity:.6}to{transform:scale(1);opacity:1}}
+#field{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#lens{position:fixed;z-index:3;overflow:hidden;background:#000;outline:1px solid rgb(245 243 238 / .55);outline-offset:-1px;pointer-events:none;contain:layout paint}
+#lens[hidden]{display:none}
+#lens i{position:absolute;display:block;background:#292929;box-shadow:inset var(--m) var(--m) 0 rgb(245 243 238 / .14)}
+#lens i.red{background:#801827}
+#lens i.at{outline:2px solid var(--paper);outline-offset:-2px}
 </style></head><body>
 <main id="field" role="group" aria-describedby="field-desc"></main>
 <p id="field-desc" class="sr"></p>
@@ -212,6 +218,114 @@ field.addEventListener("keydown",e=>{
 
 window.addEventListener("resize",layout,{passive:true});
 layout();
+
+// ---- Experimental: optional magnifying lens. Additive only: the field, its layout and the records are untouched. ----
+// Desktop: press Z to toggle the lens, it follows the pointer. + and - change strength. Esc or Z closes it.
+// Keyboard: with the lens on, arrow keys move focus and the lens follows. Enter opens the record as usual.
+// Touch: press and hold a mark, slide to look around, lift to open the outlined mark. A quick tap behaves as before.
+const lens=document.createElement("div");lens.id="lens";lens.hidden=true;lens.setAttribute("aria-hidden","true");document.body.appendChild(lens);
+let lensOn=false,touchLens=false,mag=0,magUser=0,L=0,K=0,pool=[],ptr=null,anchor=null,raf=0,swallow=false,hold=0,pid=null,sx=0,sy=0,lastInput="pointer";
+const active=new Set();
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function geom(){const f=field.firstElementChild;if(!f)return null;const r=f.getBoundingClientRect();return{gx:r.left,gy:r.top,size:r.width,pitch:r.width+1}}
+function cellAt(g,x,y,near){
+  let c,r;
+  if(near){c=Math.round((x-g.gx-g.size/2)/g.pitch);r=Math.round((y-g.gy-g.size/2)/g.pitch)}
+  else{
+    // exact hit with half a pixel of tolerance, to match the browser's own hit testing. The 1px gap belongs to no mark.
+    c=Math.floor((x+.5-g.gx)/g.pitch);r=Math.floor((y+.5-g.gy)/g.pitch);
+    if((x+.5-g.gx)-c*g.pitch>g.size+1||(y+.5-g.gy)-r*g.pitch>g.size+1)return -1;
+  }
+  if(c<0||c>=cols||r<0)return -1;
+  const p=r*cols+c;return p<TOTAL?p:-1;
+}
+function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
+function draw(){
+  raf=0;
+  if(!(lensOn||touchLens)||!anchor){lens.hidden=true;return}
+  const g=geom();if(!g)return;
+  mag=magUser||clamp(44/g.pitch,2,4);
+  L=Math.round(clamp(5*mag*g.pitch,200,300));
+  L=Math.min(L,Math.min(innerWidth,innerHeight)-16);
+  const k=Math.ceil(L/(mag*g.pitch))+2;
+  if(k!==K){lens.textContent="";pool=[];for(let i=0;i<k*k;i++)pool.push(lens.appendChild(document.createElement("i")));K=k}
+  const px=anchor.px,py=anchor.py;
+  let bl,bt;
+  if(anchor.mode==="touch"){bl=clamp(px-L/2,8,innerWidth-L-8);bt=py-L-40;if(bt<8)bt=Math.min(py+40,innerHeight-L-8)}
+  else{bl=px-L/2;bt=py-L/2}
+  lens.style.cssText="left:"+Math.round(bl)+"px;top:"+Math.round(bt)+"px;width:"+L+"px;height:"+L+"px;--m:"+mag+"px";
+  const at=cellAt(g,px,py,anchor.mode==="touch"),h=L/2,w=Math.round(g.size*mag);
+  const c0=Math.floor((px-h/mag-g.gx)/g.pitch),r0=Math.floor((py-h/mag-g.gy)/g.pitch);
+  for(let a=0;a<K;a++)for(let b=0;b<K;b++){
+    const el=pool[a*K+b],c=c0+b,r=r0+a,p=r*cols+c;
+    if(c<0||c>=cols||r<0||p>=TOTAL){el.style.display="none";continue}
+    el.style.cssText="left:"+Math.round(h+mag*(g.gx+c*g.pitch-px))+"px;top:"+Math.round(h+mag*(g.gy+r*g.pitch-py))+"px;width:"+w+"px;height:"+w+"px";
+    el.className=(placement[p]>=OBS?"red":"")+(p===at?" at":"");
+  }
+  lens.dataset.at=at>=0?String(placement[at]+1):"";
+  lens.hidden=false;
+}
+function anchorFromFocus(){const a=document.activeElement;if(a&&a.classList&&a.classList.contains("mark")){const r=a.getBoundingClientRect();return{px:r.left+r.width/2,py:r.top+r.height/2,mode:"key"}}return null}
+function startLens(){
+  if(!layer.hidden)return;
+  lensOn=true;
+  anchor=(lastInput==="key"&&anchorFromFocus())||(ptr&&{px:ptr.x,py:ptr.y,mode:"pointer"})||anchorFromFocus()||{px:innerWidth/2,py:innerHeight/2,mode:"key"};
+  schedule();
+}
+function stopLens(){lensOn=false;touchLens=false;lens.hidden=true}
+function setMag(d){magUser=clamp(Math.round(mag)+d,2,6);schedule()}
+function cancelHold(){clearTimeout(hold);hold=0}
+
+// Desktop and keyboard
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if((k==="z"||k==="Z")&&!e.repeat){if(!layer.hidden)return;e.preventDefault();lensOn?stopLens():startLens();return}
+  if(!lensOn||!layer.hidden)return;
+  lastInput="key";
+  if(k==="Escape"){stopLens();return}
+  if(k==="+"||k==="="){e.preventDefault();setMag(1)}
+  else if(k==="-"||k==="_"){e.preventDefault();setMag(-1)}
+  else if(/^(Arrow(Left|Right|Up|Down)|Home|End)$/.test(k)){const a=anchorFromFocus();if(a){anchor=a;schedule()}}
+});
+document.addEventListener("pointermove",e=>{
+  if(e.pointerType!=="mouse")return;
+  ptr={x:e.clientX,y:e.clientY};lastInput="pointer";
+  if(lensOn&&!touchLens){anchor={px:ptr.x,py:ptr.y,mode:"pointer"};schedule()}
+},{passive:true});
+document.documentElement.addEventListener("mouseleave",()=>{ptr=null;if(lensOn)lens.hidden=true});
+
+// Touch and pen: press and hold, slide, lift to open the outlined mark
+field.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse")return;
+  active.add(e.pointerId);
+  if(active.size>1){cancelHold();if(touchLens)stopLens();return}
+  sx=e.clientX;sy=e.clientY;pid=e.pointerId;cancelHold();
+  hold=setTimeout(()=>{hold=0;if(active.size===1&&layer.hidden){touchLens=true;anchor={px:sx,py:sy,mode:"touch"};schedule()}},380);
+});
+field.addEventListener("pointermove",e=>{
+  if(e.pointerType==="mouse"||e.pointerId!==pid)return;
+  if(touchLens){anchor={px:e.clientX,py:e.clientY,mode:"touch"};schedule();return}
+  if(hold&&Math.hypot(e.clientX-sx,e.clientY-sy)>8)cancelHold();
+});
+field.addEventListener("pointerup",e=>{
+  active.delete(e.pointerId);
+  if(e.pointerId!==pid)return;
+  cancelHold();pid=null;
+  if(touchLens){
+    const g=geom(),p=g?cellAt(g,e.clientX,e.clientY,true):-1;
+    stopLens();swallow=true;setTimeout(()=>{swallow=false},500);
+    if(p>=0){setActive(p);openRecord(placement[p])}
+  }
+});
+field.addEventListener("pointercancel",e=>{active.delete(e.pointerId);if(e.pointerId===pid){cancelHold();pid=null;if(touchLens)stopLens()}});
+field.addEventListener("touchmove",e=>{if(touchLens&&e.cancelable)e.preventDefault()},{passive:false});
+field.addEventListener("contextmenu",e=>{if(hold||touchLens)e.preventDefault()});
+field.addEventListener("click",e=>{if(swallow){e.stopPropagation();e.preventDefault()}},true);
+
+window.addEventListener("resize",()=>{if(touchLens)stopLens();else if(lensOn)schedule()},{passive:true});
+new MutationObserver(()=>{if(!layer.hidden)stopLens()}).observe(layer,{attributes:true,attributeFilter:["hidden"]});
+$("field-desc").textContent+=" Optional magnifying lens: press Z to toggle it, plus and minus to change its strength, and the arrow keys to move it between marks. On touch, press and hold a mark.";
 })();
 </script>
 </body></html>
