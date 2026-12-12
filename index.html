@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b"><title>The Black Square</title>
-<meta name="description" content="An artwork of 1,887 selectable marks. Black marks are source observations from an infrastructure chronology; red marks are deaths in a working ledger. Both colours share one date-ordered sequence. Reading order runs from bottom-right to top-left.">
+<meta name="description" content="An artwork of 1,887 selectable marks. Grey marks are source observations from an infrastructure chronology; red marks are deaths in a working ledger. Both colours share one date-ordered sequence. Reading order runs from bottom-right to top-left.">
 <meta property="og:type" content="website"><meta property="og:title" content="The Black Square">
 <meta property="og:description" content="1,887 selectable marks: 1,281 source observations and 606 documented deaths. Both colours share one date-ordered sequence. Reading order runs from bottom-right to top-left.">
 <meta name="twitter:card" content="summary">
@@ -16,7 +16,7 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 
 #field{position:fixed;inset:0;z-index:1;display:grid;gap:var(--gap);place-content:center;overflow:hidden}
 .mark{display:block;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:#707070;box-shadow:inset 1px 1px 0 rgb(245 243 238 / .22);cursor:pointer;touch-action:auto;-webkit-tap-highlight-color:transparent}
-.utility{z-index:3;display:grid;place-items:center;align-self:center;justify-self:center;border:0;border-radius:0;padding:2px;background:#9A7945;color:#0b0b0b;font:600 7px/1.05 Arial,Helvetica,sans-serif;text-align:center;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}.utility span{display:block;max-width:100%;overflow-wrap:anywhere}.utility:focus-visible{outline:2px solid var(--paper);outline-offset:-3px}#guide-control{background:#536878;color:#fff}
+
 .mark.red{background:var(--red);box-shadow:none}
 .mark.selected{outline:1px solid var(--paper);outline-offset:-1px;z-index:1}
 #orientation{display:none}
@@ -60,7 +60,7 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 <p id="orientation-counts"></p>
 <p id="orientation-order"></p>
 </header>
-<main id="field" role="group" aria-describedby="field-desc"><button id="about-control" class="utility" type="button" aria-label="About the Black Square"><span>About</span></button><button id="guide-control" class="utility" type="button" aria-label="Tap a square to inspect its record. Visitor analytics: Google Analytics GA4."><span>Tap to inspect<br>GA4 analytics</span></button></main>
+<main id="field" role="group" aria-describedby="field-desc"></main>
 <p id="field-desc" class="sr"></p><p id="readout" class="sr" aria-live="polite"></p>
 <p id="fail" role="alert" hidden></p>
 <footer id="surface-footer">
@@ -78,7 +78,7 @@ const DATA={"obs":[{"id":"obs-2026-10-31-dnipropetrovsk-energy-attack-01","entry
 (()=>{
 const TOTAL=1887,OBS=1281,UNITS=606,INCIDENTS=252;
 const $=id=>document.getElementById(id);
-const field=$("field"),layer=$("popup-layer"),popup=$("popup"),head=$("popup-head"),bodyEl=$("popup-body"),noteEl=$("popup-note"),closeButton=$("close"),fail=$("fail"),aboutControl=$("about-control"),guideControl=$("guide-control");
+const field=$("field"),layer=$("popup-layer"),popup=$("popup"),head=$("popup-head"),bodyEl=$("popup-body"),noteEl=$("popup-note"),closeButton=$("close"),fail=$("fail");
 
 function showFailure(msg){fail.textContent=msg;fail.hidden=false}
 
@@ -99,7 +99,7 @@ try{
 
 const nice=s=>String(s==null?"":s).replace(/_/g," ");
 const fmt=n=>n.toLocaleString("en-US");
-const NOTE_OBS="Black: "+fmt(OBS)+" source observations ("+fmt(O.filter(x=>x.review==="approved").length)+" approved; "+fmt(O.filter(x=>x.review!=="approved").length)+" held for review). These are records, not a count of damaged sites. Both colours share one date-ordered sequence.";
+const NOTE_OBS="Grey: "+fmt(OBS)+" source observations ("+fmt(O.filter(x=>x.review==="approved").length)+" approved; "+fmt(O.filter(x=>x.review!=="approved").length)+" held for review). These are records, not a count of damaged sites. Both colours share one date-ordered sequence.";
 const NOTE_UNIT="Red: "+fmt(UNITS)+" deaths in the working ledger. The public minimum ("+fmt(DATA.meas.pm)+" through "+DATA.meas.pmAsOf+") is a separate measure. Both colours share one date-ordered sequence.";
 function addRecordNote(parent,value){
   const clean=String(value||"").trim();if(!clean)return;
@@ -186,11 +186,11 @@ placement.forEach(n=>fragment.appendChild(buttons[n]));field.appendChild(fragmen
 buttons[placement[0]].tabIndex=0;
 
 function layout(){
-  const w=field.clientWidth,h=field.clientHeight,gap=1,reserve=18;
+  const w=field.clientWidth,h=field.clientHeight,gap=1;
   if(!w||!h)return;
-  let best={size:0,cols:7,rows:Math.ceil((TOTAL+reserve)/7)};
-  for(let c=7;c<=Math.ceil(Math.sqrt((TOTAL+reserve)*w/h)*3);c++){
-    const rows=Math.ceil((TOTAL+reserve)/c),size=Math.min((w-gap*(c-1))/c,(h-gap*(rows-1))/rows);
+  let best={size:0,cols:7,rows:Math.ceil(TOTAL/7)};
+  for(let c=7;c<=Math.ceil(Math.sqrt(TOTAL*w/h)*3);c++){
+    const rows=Math.ceil(TOTAL/c),size=Math.min((w-gap*(c-1))/c,(h-gap*(rows-1))/rows);
     if(size>best.size)best={size,cols:c,rows};
   }
   cols=best.cols;
@@ -201,10 +201,7 @@ function layout(){
   field.style.gap=gap+"px";
   const slots=[];
   for(let row=best.rows-1;row>=0;row--){
-    for(let col=best.cols-1;col>=0;col--){
-      const controlZone=row>=best.rows-3&&(col<3||col>=best.cols-3);
-      if(!controlZone)slots.push({row,col});
-    }
+    for(let col=best.cols-1;col>=0;col--)slots.push({row,col});
   }
   if(slots.length<TOTAL)return;
   placement.forEach((n,p)=>{
@@ -213,14 +210,7 @@ function layout(){
     buttons[n].style.gridRow=String(row+1);
     gridCoords[p]={row,col};
   });
-  const controlSize=tileSize*2.5;
-  [aboutControl,guideControl].forEach(el=>{
-    el.style.width=controlSize+"px";el.style.height=controlSize+"px";
-    el.style.fontSize=Math.max(5,Math.min(8,tileSize*.55))+"px";
-    el.style.gridRow=(best.rows-2)+" / span 3";
-  });
-  aboutControl.style.gridColumn="1 / span 3";
-  guideControl.style.gridColumn=(best.cols-2)+" / span 3";
+
 }
 
 // Popup content
@@ -263,22 +253,6 @@ function render(n){
   head.textContent=String(sequenceNumber[n]).padStart(4,"0")+" — "+(x.type==="unit"?"Death (ledger unit)":"Source observation");
   popup.classList.toggle("red",x.type==="unit");
 }
-function openInfo(kind){
-  bodyEl.textContent="";noteEl.hidden=true;$("project-note").hidden=true;popup.classList.remove("red");
-  if(kind==="about"){
-    head.textContent="About the Black Square";
-    add(bodyEl,"p","lead","A record of Russia’s war against Ukraine, built from source observations and a working ledger of deaths.");
-    add(bodyEl,"p","meta","Grey marks are source observations. Red marks are deaths in the working ledger. Each square opens its underlying record and sources.");
-    add(bodyEl,"p","meta","The marks share one date-ordered sequence, read from bottom-right to top-left.");
-  }else{
-    head.textContent="How to inspect";
-    add(bodyEl,"p","lead","Tap a square to inspect its record.");
-    add(bodyEl,"p","meta","Visitor analytics: Google Analytics (GA4).");
-  }
-  field.inert=true;layer.hidden=false;popup.scrollTop=0;closeButton.focus({preventScroll:true});
-}
-aboutControl.addEventListener("click",()=>openInfo("about"));
-guideControl.addEventListener("click",()=>openInfo("guide"));
 function openRecord(n){
   if(n<0||n>=TOTAL)return;
   setSelected(n,false);render(n);
