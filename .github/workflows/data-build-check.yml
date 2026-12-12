@@ -8,6 +8,7 @@ on:
       - "data-source-manifest.json"
       - "scripts/**"
       - ".github/workflows/data-build-check.yml"
+  workflow_dispatch:
   pull_request:
     branches: [production]
     paths:
