@@ -2,7 +2,7 @@ name: Black Square data build check
 
 on:
   push:
-    branches: [publication-2026-12-12]
+    branches: [publication-2026-12-12, production]
     paths:
       - "index.html"
       - "data-source-manifest.json"
