@@ -66,7 +66,7 @@ try {
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
     assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
     assert.match(await page.locator("#orientation-counts").innerText(), /1,260 approved; 21 held for review/i, test.name + ": visible review caveat");
-    assert.match(await page.locator("#orientation-order").innerText(), /bottom-right to top-left.*separate from the working ledger/i, test.name + ": visible reading order and ledger distinction");
+    assert.match(await page.locator("#orientation-order").innerText(), /bottom-right to top-left.*observations by source order, then death units.*separate from the working ledger/i, test.name + ": visible reading order and ledger distinction");
     assert.equal(await page.locator("#analytics-note a").getAttribute("href"), "https://policies.google.com/privacy", test.name + ": visible analytics disclosure");
     assert.equal(metrics.sequenceDates.length, 1887, test.name + ": every mark has a date");
     assert.equal(metrics.sequenceDates.every((date, i, dates) => i === 0 || dates[i - 1] <= date), true, test.name + ": one nondecreasing date sequence");
