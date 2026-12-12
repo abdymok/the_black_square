@@ -1,0 +1,35 @@
+name: Black Square data build check
+
+on:
+  pull_request:
+    branches: [production]
+    paths:
+      - "index.html"
+      - "data-source-manifest.json"
+      - "scripts/**"
+      - ".github/workflows/data-build-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out The Black Square
+        uses: actions/checkout@v4
+      - name: Check out the pinned Ladder inputs
+        uses: actions/checkout@v4
+        with:
+          repository: abdymok/the-ladder
+          ref: 68043c55e772e312263b468dd60b8a2a800138d0
+          path: the-ladder
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run generator unit tests
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
+      - name: Verify embedded publication data
+        run: python scripts/build.py --ladder-root the-ladder --check
