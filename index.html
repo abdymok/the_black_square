@@ -107,7 +107,7 @@ function addRecordNote(parent,value){
 }
 $("field-desc").textContent=fmt(TOTAL)+" selectable marks. "+NOTE_OBS+" "+NOTE_UNIT+" Reading order runs from bottom-right to top-left. Use arrow keys to move between marks and Enter to open a record.";
 $("orientation-counts").textContent=fmt(TOTAL)+" marks · black "+fmt(OBS)+" source observations ("+fmt(O.filter(x=>x.review==="approved").length)+" approved; "+fmt(O.filter(x=>x.review!=="approved").length)+" held for review) · red "+fmt(UNITS)+" deaths in the working ledger.";
-$("orientation-order").textContent="Bottom-right to top-left. Within each date, observations precede death units. Public minimum: "+fmt(DATA.meas.pm)+" through "+DATA.meas.pmAsOf; 
+$("orientation-order").textContent="Bottom-right to top-left. Within each date, observations precede death units. Public minimum: "+fmt(DATA.meas.pm)+" through "+DATA.meas.pmAsOf+"; separate from the working ledger."; 
 field.setAttribute("aria-label","The Black Square, "+fmt(TOTAL)+" marks");
 
 // One shared chronology: observation date and incident date are the common ordering key.
@@ -287,7 +287,7 @@ function verticalTarget(p,direction){
 }
 field.addEventListener("focusin",e=>{
   const mark=e.target.closest&&e.target.closest(".mark");
-  if(mark){const n=buttons.indexOf(mark);if(n>=0)readout.textContent=readoutText(n,false)}
+  if(mark){const n=buttons.indexOf(mark);if(n>=0){setActive(placement.indexOf(n));readout.textContent=readoutText(n,false)}}
 });
 field.addEventListener("pointerover",e=>{
   if(e.pointerType!=="mouse")return;
