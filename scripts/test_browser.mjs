@@ -47,6 +47,8 @@ try {
       second: document.querySelectorAll("#field .mark")[1].getBoundingClientRect().toJSON(),
       last: document.querySelectorAll("#field .mark")[1886].getBoundingClientRect().toJSON(),
       field: document.getElementById("field").getBoundingClientRect().toJSON(),
+      about: document.getElementById("about-control").getBoundingClientRect().toJSON(),
+      guide: document.getElementById("guide-control").getBoundingClientRect().toJSON(),
       grid: (() => {
         const marks = Array.from(document.querySelectorAll("#field .mark"));
         const rects = marks.map(el => el.getBoundingClientRect());
@@ -69,14 +71,26 @@ try {
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
     assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
-    assert.match(await page.locator("#orientation-counts").innerText(), /1,260 approved; 21 held for review/i, test.name + ": visible review caveat");
-    assert.match(await page.locator("#orientation-order").innerText(), /bottom-right to top-left.*observations by source order, then death units.*separate from the working ledger/i, test.name + ": visible reading order and ledger distinction");
-    assert.equal(await page.locator("#analytics-note a").getAttribute("href"), "https://policies.google.com/privacy", test.name + ": visible analytics disclosure");
+    assert.equal(await page.locator("#orientation").isVisible(), false, test.name + ": no fixed header");
+    assert.equal(await page.locator("#surface-footer").isVisible(), false, test.name + ": no fixed footer");
+    assert.match(await page.locator("#guide-control").innerText(), /Tap to inspect.*GA4 analytics/i, test.name + ": compact guide tile");
+    await page.locator("#about-control").click();
+    await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
+    assert.match(await page.locator("#popup-body").innerText(), /source observations and a working ledger of deaths/i, test.name + ": About tile opens explanation");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
+    await page.locator("#guide-control").click();
+    await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
+    assert.match(await page.locator("#popup-body").innerText(), /Tap a square to inspect its record/i, test.name + ": guide instruction");
+    assert.match(await page.locator("#popup-body").innerText(), /Google Analytics \\(GA4\\)/i, test.name + ": analytics disclosure");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
     assert.equal(metrics.sequenceDates.length, 1887, test.name + ": every mark has a date");
     assert.equal(metrics.sequenceDates.every((date, i, dates) => i === 0 || dates[i - 1] <= date), true, test.name + ": one nondecreasing date sequence");
     assert.equal(metrics.sequenceKinds.includes("observation") && metrics.sequenceKinds.includes("unit"), true, test.name + ": both record types share the sequence");
     assert.match(metrics.firstMarkLabel, /^Mark 0001, \d+ [A-Z][a-z]{2} 2026, source observation, /, test.name + ": accessible label includes sequence, date and type");
-    assert.ok(Math.abs(metrics.first.right - metrics.grid.right) < 1, test.name + ": first mark touches the grid's right edge");
+    assert.ok(metrics.about.width > metrics.first.width * 2.4 && metrics.about.width < metrics.first.width * 2.6, test.name + ": About control is 2.5 marks wide");
+    assert.ok(metrics.guide.width > metrics.first.width * 2.4 && metrics.guide.width < metrics.first.width * 2.6, test.name + ": guide control is 2.5 marks wide");
     assert.ok(Math.abs(metrics.first.bottom - metrics.grid.bottom) < 1, test.name + ": first mark touches the grid's bottom edge");
     assert.equal(Math.abs(metrics.first.top - metrics.second.top) < 1, true, test.name + ": sequence initially moves left");
     assert.equal(metrics.last.top < metrics.first.top, true, test.name + ": sequence rises toward the top");
@@ -119,7 +133,7 @@ try {
     assert.equal(afterFocus, beforeFocus + 1, test.name + ": left arrow follows the right-to-left sequence");
     const verticalStart = Math.min(100, Math.max(0, Math.floor(metrics.total / 2)));
     const verticalExpected = await page.evaluate(startIndex => {
-      const marks = Array.from(document.getElementById("field").children);
+      const marks = Array.from(document.querySelectorAll("#field .mark"));
       const current = marks[startIndex].getBoundingClientRect();
       const rows = marks.map(el => el.getBoundingClientRect());
       const above = rows.filter(r => r.top < current.top - 1);
@@ -134,7 +148,7 @@ try {
     await page.locator("#field .mark").nth(verticalStart).focus();
     await page.keyboard.press("ArrowUp");
     const verticalActual = await page.evaluate(() =>
-      Array.prototype.indexOf.call(document.getElementById("field").children, document.activeElement)
+      Array.prototype.indexOf.call(document.querySelectorAll("#field .mark"), document.activeElement)
     );
     assert.equal(verticalActual, verticalExpected, test.name + ": ArrowUp selects the nearest mark in the adjacent visual row");
     await page.keyboard.press("Enter");
