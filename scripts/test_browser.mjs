@@ -47,7 +47,7 @@ try {
     assert.equal(metrics.black, 1281, test.name + ": black source marks");
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
-    assert.equal(metrics.label, "The Black Square, 1887 marks", test.name + ": accessible label");
+    assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
 
     await page.screenshot({ path: "artifacts/black-square-" + test.name + ".png" });
 
