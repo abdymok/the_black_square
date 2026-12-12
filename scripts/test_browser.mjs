@@ -63,6 +63,24 @@ try {
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
 
+    await firstObservation.focus();
+    const beforeFocus = await firstObservation.evaluate(el =>
+      Array.prototype.indexOf.call(el.parentElement.children, el)
+    );
+    await page.keyboard.press("ArrowRight");
+    const afterFocus = await page.evaluate(() =>
+      Array.prototype.indexOf.call(
+        document.getElementById("field").children,
+        document.activeElement
+      )
+    );
+    assert.notEqual(afterFocus, beforeFocus, test.name + ": arrow-key navigation");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
+    assert.match(await page.locator("#popup-head").innerText(), /Source observation/);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
+
     const firstDeath = page.locator("#field .mark.red").first();
     if (test.touch) await firstDeath.tap();
     else await firstDeath.click();
