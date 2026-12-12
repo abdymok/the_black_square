@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b"><title>The Black Square</title>
-<meta name="description" content="An artwork of 1,887 selectable marks. Black marks are source observations from an infrastructure chronology; red marks are deaths in a working ledger. Marks are ordered by source observation number and incident date. Reading order runs from bottom-right to top-left.">
+<meta name="description" content="An artwork of 1,887 selectable marks. Black marks are source observations from an infrastructure chronology; red marks are deaths in a working ledger. Both colours share one date-ordered sequence. Reading order runs from bottom-right to top-left.">
 <meta property="og:type" content="website"><meta property="og:title" content="The Black Square">
-<meta property="og:description" content="1,887 selectable marks: 1,281 source observations and 606 documented deaths. Marks are ordered by source observation number and incident date. Reading order runs from bottom-right to top-left.">
+<meta property="og:description" content="1,887 selectable marks: 1,281 source observations and 606 documented deaths. Both colours share one date-ordered sequence. Reading order runs from bottom-right to top-left.">
 <meta name="twitter:card" content="summary">
 <style>
 :root{color-scheme:dark;--paper:#f5f3ee;--ink:#0b0b0b;--red:#a51f35;--gap:1px}
@@ -78,8 +78,8 @@ try{
 
 const nice=s=>String(s==null?"":s).replace(/_/g," ");
 const fmt=n=>n.toLocaleString("en-US");
-const NOTE_OBS="Black: "+fmt(OBS)+" source observations. They are records, not a count of damaged sites. Marks are ordered by source observation number and incident date.";
-const NOTE_UNIT="Red: "+fmt(UNITS)+" deaths in the working ledger. The public minimum ("+fmt(DATA.meas.pm)+" on "+DATA.meas.pmAsOf+") is a separate measure. Marks are ordered by source observation number and incident date.";
+const NOTE_OBS="Black: "+fmt(OBS)+" source observations. They are records, not a count of damaged sites. Both colours share one date-ordered sequence.";
+const NOTE_UNIT="Red: "+fmt(UNITS)+" deaths in the working ledger. The public minimum ("+fmt(DATA.meas.pm)+" on "+DATA.meas.pmAsOf+") is a separate measure. Both colours share one date-ordered sequence.";
 function publicNote(value){
   const blocked=/(?:\bnull\b|`|independent\s+(?:qc|quality)|\bqc\b|\bseed\b|\bsample audit\b|\basset type\b|\bservice_affected\b|\bphysically_damaged\b|sector\/asset assignment|observation role rechecked)/i;
   return String(value||"").split(/(?<=[.!?])\s+/).filter(part=>part.trim()&&!blocked.test(part)).join(" ").trim();
@@ -92,17 +92,21 @@ function addRecordNote(parent,value){
 $("field-desc").textContent=fmt(TOTAL)+" selectable marks. "+NOTE_OBS+" "+NOTE_UNIT+" Use arrow keys to move between marks and Enter to open a record.";
 field.setAttribute("aria-label","The Black Square, "+fmt(TOTAL)+" marks");
 
-// Stable register order: source observations by assigned source order, then deaths by incident date and ID.
+// One shared chronology: observation date and incident date are the common ordering key.
+// There are no intraday timestamps for every record, so same-day ties put observations first,
+// ordered by assigned source number, followed by incidents by ID and death-unit number.
+function recordDate(x){
+  if(x.type==="unit")return x.u.inc.date;
+  const match=/^(\d{4}-\d{2}-\d{2})/.exec(x.o.entry||"");
+  return match?match[1]:(x.o.sourceMonth+"-01");
+}
 const placement=Array.from({length:TOTAL},(_,i)=>i);
 placement.sort((a,b)=>{
-  const x=ALL[a],y=ALL[b];
+  const x=ALL[a],y=ALL[b],dx=recordDate(x),dy=recordDate(y);
+  if(dx!==dy)return dx<dy?-1:1;
   if(x.type!==y.type)return x.type==="observation"?-1:1;
-  if(x.type==="observation"){
-    return (x.o.so-y.o.so)||(x.o.id<y.o.id?-1:x.o.id>y.o.id?1:0);
-  }
-  return (x.u.inc.date<y.u.inc.date?-1:x.u.inc.date>y.u.inc.date?1:0)
-    ||(x.u.inc.id<y.u.inc.id?-1:x.u.inc.id>y.u.inc.id?1:0)
-    ||(x.u.k-y.u.k);
+  if(x.type==="observation")return (x.o.so-y.o.so)||(x.o.id<y.o.id?-1:x.o.id>y.o.id?1:0);
+  return (x.u.inc.id<y.u.inc.id?-1:x.u.inc.id>y.u.inc.id?1:0)||(x.u.k-y.u.k);
 });
 const sequenceNumber=new Array(TOTAL);
 placement.forEach((n,p)=>{sequenceNumber[n]=p+1});
@@ -121,6 +125,7 @@ function setActive(p){
 const fragment=document.createDocumentFragment();
 ALL.forEach((x,n)=>{
   const el=document.createElement("button");el.type="button";el.className="mark"+(n>=OBS?" red":"");
+  el.dataset.date=recordDate(x);el.dataset.kind=x.type;
   el.setAttribute("aria-label",label(x,sequenceNumber[n]-1));el.tabIndex=-1;
   el.addEventListener("click",()=>{setActive(placement.indexOf(n));openRecord(n)});
   buttons.push(el);
