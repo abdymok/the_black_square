@@ -61,6 +61,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn('"sourceInventoryBlobSHA":"abc"', rendered)
         embedded = rendered.split("const DATA=", 1)[1].split(";\n(()=>{", 1)[0]
         self.assertEqual(json.loads(embedded)["obs"][0]["id"], "o1")
+        self.assertEqual(render_html(rendered, data), rendered)
 
     def test_count_validation_rejects_mismatch(self):
         manifest = {"expected": {
