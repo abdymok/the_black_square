@@ -94,7 +94,7 @@ try {
     if (test.touch) await firstObservation.tap();
     else await firstObservation.click();
     await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
-    assert.match(await page.locator("#popup-head").innerText(), /^0001\\s+Source observation$/i, test.name + ": popup number matches chronological position");
+    assert.match(await page.locator("#popup-head").innerText(), /^0001\s+Source observation$/i, test.name + ": popup number matches chronological position");
     assert.equal(
       await page.locator("#project-note a").getAttribute("href"),
       "https://abdymok.github.io/the-ladder/"
