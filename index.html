@@ -216,7 +216,7 @@ function render(n){
     const u=x.u,c=u.inc;
     add(bodyEl,"p","lead","One death recorded in this incident.");
     add(bodyEl,"p","meta",[c.date,[c.settle,c.district,c.region].filter(Boolean).join(", ")].filter(Boolean).join(" · "));
-    if(c.desc)add(bodyEl,"p","meta",c.desc);
+    if(c.desc){const clean=publicNote(c.desc);if(clean)add(bodyEl,"p","meta",clean);}
     add(bodyEl,"p","meta",["Scope: "+nice(c.scope),"Evidence: "+(EVID[c.evid]||nice(c.evid)),c.verified?"Verified "+c.verified:""].filter(Boolean).join(" · "));
     const PM={included:"included",indeterminate:"indeterminate","not_reassessed_since_v1.0.3":"not reassessed since 9 December 2026"};
     add(bodyEl,"p","meta","Public-minimum status: "+(PM[c.pm]||"not supplied"));
