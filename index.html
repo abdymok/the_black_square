@@ -74,6 +74,7 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 <p>The grey squares are observations gathered from reports of damage, disruption and attacks affecting Ukraine’s infrastructure and services. An observation is not necessarily an attack, nor does it represent a damaged site. One event may leave several observations behind. Some accounts remain uncertain, and some questions are still open.</p>
 <p>The red squares are deaths entered in the working ledger. Military deaths are not counted. Each square stands for one person. The ledger is a record under examination, not a claim that every loss has already been counted.</p>
 <p>The squares follow the calendar, from bottom right to top left. Within each day, observations come before deaths. This is why the red sometimes gathers in bands. The arrangement has its own order, and that order should not be mistaken for the order in which events unfolded.</p>
+<p>The first death entered in the ledger is dated 5 October 2026. There are no red squares for 1–4 October.</p>
 <p><span id="about-figures"></span> <a href="https://abdymok.github.io/40/method/" target="_blank" rel="noopener noreferrer">Method</a></p>
 <p>The field will be updated with more squares only twice more: next week, and just before the new year, when this 92-day record closes.</p>
 <p>This record is incomplete. It can only be as faithful as the evidence allows. Its purpose is not to make the war look orderly, but to keep an account of what can be established, and to leave a trace back to the evidence.</p>
@@ -224,7 +225,7 @@ function render(n){
     links(bodyEl,(c.src||[]).filter(s=>s.url).map(s=>({url:s.url,text:(s.pub||host(s.url))})));
     add(bodyEl,"p","ident",c.id);
   }
-  head.textContent="";const b=add(head,"b",null,String(n+1).padStart(4,"0"));head.appendChild(document.createTextNode(x.type==="unit"?"Death":"Source observation"));
+  head.textContent="";const b=add(head,"b",null,String(sequenceNumber[n]).padStart(4,"0"));head.appendChild(document.createTextNode(x.type==="unit"?"Death":"Source observation"));
   popup.classList.toggle("red",x.type==="unit");
 }
 function openRecord(n){
