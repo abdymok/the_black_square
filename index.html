@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b"><title>The Black Square</title>
-<meta name="description" content="An artwork of 1,887 selectable marks. Black marks are source observations from an infrastructure chronology; red marks are deaths in a working ledger. Both colours share one date-ordered sequence. Reading order runs from bottom-right to top-left.">
+<meta name="description" content="An artwork of 1,887 selectable marks. Grey marks are source observations from an infrastructure chronology; red marks are deaths in a working ledger. Both colours share one date-ordered sequence. Reading order runs from bottom-right to top-left.">
 <meta property="og:type" content="website"><meta property="og:title" content="The Black Square">
 <meta property="og:description" content="1,887 selectable marks: 1,281 source observations and 606 documented deaths. Both colours share one date-ordered sequence. Reading order runs from bottom-right to top-left.">
 <meta name="twitter:card" content="summary">
@@ -57,7 +57,6 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 #about p{margin-top:0;margin-bottom:11px}
 #about a{color:inherit;text-underline-offset:2px}
 #about-links a{display:inline-block;padding:10px 0;margin-right:18px}
-#about-first{display:block;min-height:44px;border:0;padding:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #about-close{position:absolute;top:2px;right:4px;width:44px;height:44px;border:0;padding:0;background:transparent;color:inherit;font:24px/1 Arial,sans-serif;cursor:pointer}
 #cap button:focus-visible,#about a:focus-visible,#about button:focus-visible,#about:focus-visible{outline:2px solid var(--paper);outline-offset:-2px}
 </style></head><body>
@@ -70,17 +69,16 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 <button id="about-close" type="button" aria-label="Close">×</button>
 <h1 id="about-title">The Black Square</h1>
 <p id="about-dates"></p>
+<p id="about-links"><a href="https://abdymok.github.io/the-ladder/" target="_blank" rel="noopener noreferrer">The Ladder</a> <a href="https://abdymok.github.io/40/articles/critical-infrastructure-damage.html" target="_blank" rel="noopener noreferrer">Chronology</a> <a href="https://abdymok.github.io/" target="_blank" rel="noopener noreferrer">ukraine@war</a></p>
 <p>A square is a small thing. It takes up little room and asks for little attention. But here, each one has something to tell.</p>
 <p>The grey squares are observations gathered from reports of damage, disruption and attacks affecting Ukraine’s infrastructure and services. An observation is not necessarily an attack, nor does it represent a damaged site. One event may leave several observations behind. Some accounts remain uncertain, and some questions are still open.</p>
-<p>The red squares are deaths entered in the working ledger. Each square stands for one person. The ledger is a record under examination, not a claim that every loss has already been counted.</p>
+<p>The red squares are deaths entered in the working ledger. Military deaths are not counted. Each square stands for one person. The ledger is a record under examination, not a claim that every loss has already been counted.</p>
 <p>The squares follow the calendar, from bottom right to top left. Within each day, observations come before deaths. This is why the red sometimes gathers in bands. The arrangement has its own order, and that order should not be mistaken for the order in which events unfolded.</p>
-<p>There are two measures of the dead: the working ledger and the public minimum. They serve different purposes and should not be confused.</p>
+<p>The first death entered in the ledger is dated 5 October 2026. There are no red squares for 1–4 October.</p>
 <p><span id="about-figures"></span> <a href="https://abdymok.github.io/40/method/" target="_blank" rel="noopener noreferrer">Method</a></p>
-<p>The field will be updated with more black and red squares only twice more: next week, and just before the new year, when this record of 90 days closes.</p>
+<p>The field will be updated with more squares only twice more: next week, and just before the new year, when this 92-day record closes.</p>
 <p>This record is incomplete. It can only be as faithful as the evidence allows. Its purpose is not to make the war look orderly, but to keep an account of what can be established, and to leave a trace back to the evidence.</p>
 <p>A square opens onto a record. A record opens onto a source. The rest is for the reader to examine.</p>
-<p id="about-links"><a href="https://abdymok.github.io/the-ladder/" target="_blank" rel="noopener noreferrer">The Ladder</a> <a href="https://abdymok.github.io/40/articles/critical-infrastructure-damage.html" target="_blank" rel="noopener noreferrer">Chronology</a> <a href="https://abdymok.github.io/" target="_blank" rel="noopener noreferrer">ukraine@war</a></p>
-
 </section></div>
 <div id="popup-layer" hidden><section id="popup" role="dialog" aria-modal="true" aria-labelledby="popup-head">
 <button id="close" type="button" aria-label="Close">×</button>
@@ -113,10 +111,10 @@ try{
 
 const nice=s=>String(s==null?"":s).replace(/_/g," ");
 const fmt=n=>n.toLocaleString("en-US");
-const NOTE_OBS="Black: "+fmt(OBS)+" source observations. They are records, not a count of damaged sites. Both colours share one date-ordered sequence.";
+const NOTE_OBS="Grey: "+fmt(OBS)+" source observations. They are records, not a count of damaged sites. Both colours share one date-ordered sequence.";
 const NOTE_UNIT="Red: "+fmt(UNITS)+" deaths in the working ledger. The public minimum ("+fmt(DATA.meas.pm)+" on "+DATA.meas.pmAsOf+") is a separate measure. Both colours share one date-ordered sequence.";
 function publicNote(value){
-  const blocked=/(?:\bnull\b|`|independent\s+(?:qc|quality)|\bqc\b|\bseed\b|\bsample audit\b|\basset type\b|\bservice_affected\b|\bphysically_damaged\b|sector\/asset assignment|observation role rechecked)/i;
+  const blocked=/(?:\bnull\b|`|independent\s+(?:qc|quality)|\bqc\b|\bseed\b|\bsample audit\b|\basset type\b|\bservice_affected\b|\bphysically_damaged\b|sector\/asset assignment|observation role rechecked|selected[- ]subtotal\s+row)/i;
   return String(value||"").split(/(?<=[.!?])\s+/).filter(part=>part.trim()&&!blocked.test(part)).join(" ").trim();
 }
 function addRecordNote(parent,value){
@@ -132,7 +130,7 @@ field.setAttribute("aria-label","The Black Square, "+fmt(TOTAL)+" marks");
 // ordered by assigned source number, followed by incidents by ID and death-unit number.
 function recordDate(x){
   if(x.type==="unit")return x.u.inc.date;
-  const match=/^(\d{4}-\d{2}-\d{2})/.exec(x.o.entry||"");
+  const match=/(\d{4}-\d{2}-\d{2})/.exec(x.o.entry||"");
   return match?match[1]:(x.o.sourceMonth+"-01");
 }
 const placement=Array.from({length:TOTAL},(_,i)=>i);
@@ -160,7 +158,7 @@ function setActive(p){
 const fragment=document.createDocumentFragment();
 ALL.forEach((x,n)=>{
   const el=document.createElement("button");el.type="button";el.className="mark"+(n>=OBS?" red":"");
-  el.dataset.date=recordDate(x);el.dataset.kind=x.type;
+  el.dataset.date=recordDate(x);el.dataset.kind=x.type;el.dataset.recordId=x.key;
   el.setAttribute("aria-label",label(x,sequenceNumber[n]-1));el.tabIndex=-1;
   el.addEventListener("click",()=>{setActive(placement.indexOf(n));openRecord(n)});
   buttons.push(el);
@@ -200,7 +198,6 @@ function links(parent,items){
   items.forEach(it=>{const li=add(ul,"li");const a=add(li,"a",null,it.text);a.href=it.url;a.target="_blank";a.rel="noopener noreferrer"});
 }
 function host(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return"source"}}
-const QC={not_sampled:"not sampled",audited_pass:"audited, passed",audited_flag:"audited, flagged"};
 const EVID={official_only:"Official sources only",media_reported:"Media reported",official_and_media:"Official and media reports"};
 function obsDate(o){const m=/\d{4}-\d{2}-\d{2}/.exec(o.entry);return m?m[0]:o.sourceMonth}
 
@@ -212,24 +209,23 @@ function render(n){
     add(bodyEl,"p","lead",o.ev||"No evidence phrase recorded.");
     add(bodyEl,"p","meta",[obsDate(o),nice(o.role),(o.sectors||[]).map(nice).join(", "),o.geo].filter(Boolean).join(" · "));
     if(o.attr)add(bodyEl,"p","meta","Attributed to: "+o.attr);
-    add(bodyEl,"p","meta","Review: "+nice(o.review)+" · Audit: "+(QC[o.qc]||nice(o.qc)));
     if(o.notes)addRecordNote(bodyEl,o.notes);
     noteEl.textContent=NOTE_OBS;bodyEl.appendChild(noteEl);
     links(bodyEl,(o.urls||[]).map((u,i)=>({url:u,text:(o.urls.length>1?"Source "+(i+1)+": ":"Source: ")+host(u)})));
     add(bodyEl,"p","ident",o.id);
   }else{
     const u=x.u,c=u.inc;
-    add(bodyEl,"p","lead","Death "+u.k+" of "+u.total+" in this incident.");
+    add(bodyEl,"p","lead","One death recorded in this incident.");
     add(bodyEl,"p","meta",[c.date,[c.settle,c.district,c.region].filter(Boolean).join(", ")].filter(Boolean).join(" · "));
-    if(c.desc)add(bodyEl,"p","meta",c.desc);
+    if(c.desc){const clean=publicNote(c.desc);if(clean)add(bodyEl,"p","meta",clean);}
     add(bodyEl,"p","meta",["Scope: "+nice(c.scope),"Evidence: "+(EVID[c.evid]||nice(c.evid)),c.verified?"Verified "+c.verified:""].filter(Boolean).join(" · "));
-    const PM={included:"included",indeterminate:"indeterminate",not_reassessed_since_v1_0_3:"not reassessed since v1.0.3"};
+    const PM={included:"included",indeterminate:"indeterminate","not_reassessed_since_v1.0.3":"not reassessed since 9 December 2026"};
     add(bodyEl,"p","meta","Public-minimum status: "+(PM[c.pm]||"not supplied"));
     noteEl.textContent=NOTE_UNIT;bodyEl.appendChild(noteEl);
     links(bodyEl,(c.src||[]).filter(s=>s.url).map(s=>({url:s.url,text:(s.pub||host(s.url))})));
-    add(bodyEl,"p","ident",c.id+" · unit "+u.k+" of "+u.total);
+    add(bodyEl,"p","ident",c.id);
   }
-  head.textContent="";const b=add(head,"b",null,String(n+1).padStart(4,"0"));head.appendChild(document.createTextNode(x.type==="unit"?"Death (ledger unit)":"Source observation"));
+  head.textContent="";const b=add(head,"b",null,String(sequenceNumber[n]).padStart(4,"0"));head.appendChild(document.createTextNode(" "+(x.type==="unit"?"Death":"Source observation")));
   popup.classList.toggle("red",x.type==="unit");
 }
 function openRecord(n){
