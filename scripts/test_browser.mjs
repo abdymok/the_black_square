@@ -38,7 +38,7 @@ try {
       scrollHeight: document.documentElement.scrollHeight,
       total: document.querySelectorAll("#field .mark").length,
       red: document.querySelectorAll("#field .mark.red").length,
-      black: document.querySelectorAll("#field .mark:not(.red)").length,
+      grey: document.querySelectorAll("#field .mark:not(.red)").length,
       label: document.getElementById("field").getAttribute("aria-label"),
       firstMarkLabel: document.querySelector("#field .mark").getAttribute("aria-label"),
       first: document.querySelector("#field .mark").getBoundingClientRect().toJSON(),
@@ -61,11 +61,13 @@ try {
 
     assert.equal(metrics.total, 1887, test.name + ": total mark count");
     assert.equal(metrics.red, 606, test.name + ": red death marks");
-    assert.equal(metrics.black, 1281, test.name + ": black source marks");
+    assert.equal(metrics.grey, 1281, test.name + ": grey source marks");
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
     assert.equal(metrics.label, "The Black Square, 1,887 marks", test.name + ": accessible label");
     assert.equal(metrics.sequenceDates.length, 1887, test.name + ": every mark has a date");
+    const khmelnytskyDate = await page.locator('#field .mark[data-record-id="obs-ua-khm-khmelnytsky-district-2026-12-05-residential-strike-01"]').getAttribute("data-date");
+    assert.equal(khmelnytskyDate, "2026-12-05", test.name + ": embedded date in Khmelnytsky record");
     assert.equal(metrics.sequenceDates.every((date, i, dates) => i === 0 || dates[i - 1] <= date), true, test.name + ": one nondecreasing date sequence");
     assert.equal(metrics.sequenceKinds.includes("observation") && metrics.sequenceKinds.includes("unit"), true, test.name + ": both record types share the sequence");
     assert.match(metrics.firstMarkLabel, /^Mark 1, /, test.name + ": first mark exposes sequence number");
@@ -117,6 +119,7 @@ try {
     const deathNote = await page.locator("#popup-note").innerText();
     assert.match(deathNote, /606 deaths/);
     assert.match(deathNote, /556 on 2026-12-12/);
+    assert.match(deathNote, /Public-minimum status: not reassessed since 9 December 2026/, test.name + ": public-minimum status is rendered");
     assert.ok((await page.locator("#popup-body a[href]").count()) > 0, "death record source links");
     await page.locator("#close").click();
     await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
@@ -127,6 +130,9 @@ try {
     assert.equal(await page.locator("#cap").evaluate(el => el.scrollWidth <= el.clientWidth), true, test.name + ": caption fits on one line");
     await page.locator("#about-open").click();
     assert.equal(await page.locator("#about-layer").isVisible(), true, test.name + ": About opens");
+    assert.equal(await page.locator("#about-dates").evaluate(el => el.nextElementSibling.id), "about-links", test.name + ": links immediately follow the dates");
+    assert.match(await page.locator("#about").innerText(), /Military deaths are not counted/);
+    assert.match(await page.locator("#about").innerText(), /92-day record closes/);
     assert.deepEqual(await page.locator("#about-links a").evaluateAll(links => links.map(a => a.href)), [
       "https://abdymok.github.io/the-ladder/",
       "https://abdymok.github.io/40/articles/critical-infrastructure-damage.html",
@@ -137,12 +143,6 @@ try {
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#about-layer").isHidden(), true, test.name + ": Escape closes About");
     assert.equal(await page.evaluate(() => document.activeElement.id), "about-open", test.name + ": focus returns to About");
-    await page.locator("#about-open").click();
-    await page.locator("#about-first").click();
-    assert.equal(await page.locator("#popup-layer").isVisible(), true, test.name + ": first square opens from About");
-    await page.keyboard.press("Escape");
-    assert.match(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), /^Mark 1, /);
-
     assert.deepEqual(pageErrors, [], test.name + ": JavaScript errors");
     console.log(test.name + ": PASS " + JSON.stringify(metrics));
     await context.close();
