@@ -124,6 +124,14 @@ try {
     await page.locator("#close").click();
     await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
 
+    const kramatorskDeath = page.locator('#field .mark[data-record-id="UA-DON-KRAMATORSK-2026-10-08-TWO-BUSES-STRIKE::unit:1"]');
+    if (test.touch) await kramatorskDeath.tap();
+    else await kramatorskDeath.click();
+    await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
+    assert.doesNotMatch(await page.locator("#popup-body").innerText(), /selected-subtotal row/i, test.name + ": internal subtotal wording is not shown");
+    await page.locator("#close").click();
+    await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
+
     // Caption strip and About panel
     const strip = await page.locator("#cap").boundingBox();
     assert.ok(metrics.grid.bottom <= strip.y + 0.5, test.name + ": caption strip sits below the squares");
