@@ -225,7 +225,7 @@ function render(n){
     links(bodyEl,(c.src||[]).filter(s=>s.url).map(s=>({url:s.url,text:(s.pub||host(s.url))})));
     add(bodyEl,"p","ident",c.id);
   }
-  head.textContent="";const b=add(head,"b",null,String(sequenceNumber[n]).padStart(4,"0"));head.appendChild(document.createTextNode(x.type==="unit"?"Death":"Source observation"));
+  head.textContent="";const b=add(head,"b",null,String(sequenceNumber[n]).padStart(4,"0"));head.appendChild(document.createTextNode(" "+(x.type==="unit"?"Death":"Source observation")));
   popup.classList.toggle("red",x.type==="unit");
 }
 function openRecord(n){
