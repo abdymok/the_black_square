@@ -119,7 +119,8 @@ try {
     const deathNote = await page.locator("#popup-note").innerText();
     assert.match(deathNote, /606 deaths/);
     assert.match(deathNote, /556 on 2026-12-12/);
-    assert.match(deathNote, /Public-minimum status: not reassessed since 9 December 2026/, test.name + ": public-minimum status is rendered");
+    const deathBody = await page.locator("#popup-body").innerText();
+    assert.match(deathBody, /Public-minimum status: not reassessed since 9 December 2026/, test.name + ": public-minimum status is rendered");
     assert.ok((await page.locator("#popup-body a[href]").count()) > 0, "death record source links");
     await page.locator("#close").click();
     await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
