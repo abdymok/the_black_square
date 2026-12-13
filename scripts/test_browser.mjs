@@ -71,6 +71,16 @@ try {
     assert.equal(metrics.sequenceDates.every((date, i, dates) => i === 0 || dates[i - 1] <= date), true, test.name + ": one nondecreasing date sequence");
     assert.equal(metrics.sequenceKinds.includes("observation") && metrics.sequenceKinds.includes("unit"), true, test.name + ": both record types share the sequence");
     assert.match(metrics.firstMarkLabel, /^Mark 1, /, test.name + ": first mark exposes sequence number");
+    assert.equal(await page.locator("#field .mark").first().getAttribute("data-date"), "2026-10-01", test.name + ": chronology begins on 1 October");
+    assert.equal(await page.locator("#field .mark").first().getAttribute("aria-label"), metrics.firstMarkLabel, test.name + ": first mark has its chronological accessible name");
+    const firstFourDays = await page.locator("#field .mark").evaluateAll(marks => marks.filter(mark => mark.dataset.date >= "2026-10-01" && mark.dataset.date <= "2026-10-04").map(mark => ({ date: mark.dataset.date, kind: mark.dataset.kind })));
+    assert.ok(firstFourDays.some(mark => mark.date === "2026-10-01" && mark.kind === "observation"), test.name + ": 1 October has source observations");
+    assert.ok(firstFourDays.every(mark => mark.kind === "observation"), test.name + ": 1–4 October contain no death marks");
+    assert.equal(await page.locator("#field .mark.red").first().getAttribute("data-date"), "2026-10-05", test.name + ": first death mark is dated 5 October");
+    assert.equal(await page.locator("#field .mark").first().evaluate(el => el.tagName), "BUTTON", test.name + ": marks are native buttons");
+    assert.equal(await page.locator("#field .mark").evaluateAll(marks => marks.every(mark => (mark.getAttribute("aria-label") || "").trim().length > 0)), true, test.name + ": every mark has an accessible name");
+    assert.equal(await page.locator("#popup").getAttribute("aria-modal"), "true", test.name + ": record popup is modal");
+    assert.equal(await page.locator("#about").getAttribute("aria-modal"), "true", test.name + ": About panel is modal");
     assert.ok(Math.abs(metrics.first.right - metrics.grid.right) < 1, test.name + ": first mark touches the grid's right edge");
     assert.ok(Math.abs(metrics.first.bottom - metrics.grid.bottom) < 1, test.name + ": first mark touches the grid's bottom edge");
     assert.equal(Math.abs(metrics.first.top - metrics.second.top) < 1, true, test.name + ": sequence initially moves left");
@@ -84,7 +94,7 @@ try {
     if (test.touch) await firstObservation.tap();
     else await firstObservation.click();
     await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
-    assert.match(await page.locator("#popup-head").innerText(), /SOURCE OBSERVATION/i);
+    assert.match(await page.locator("#popup-head").innerText(), /^0001\\s+Source observation$/i, test.name + ": popup number matches chronological position");
     assert.equal(
       await page.locator("#project-note a").getAttribute("href"),
       "https://abdymok.github.io/the-ladder/"
