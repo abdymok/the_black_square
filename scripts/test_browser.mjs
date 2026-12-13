@@ -152,6 +152,8 @@ try {
     assert.equal(await page.locator("#about-dates").evaluate(el => el.nextElementSibling.id), "about-links", test.name + ": links immediately follow the dates");
     assert.match(await page.locator("#about").innerText(), /Military deaths are not counted/);
     assert.match(await page.locator("#about").innerText(), /92-day record closes/);
+    assert.match(await page.locator("#about").innerText(), /first death entered in the ledger is dated 5 October 2026/i, test.name + ": opening death date is explained");
+    assert.match(await page.locator("#about").innerText(), /no red squares for 1–4 October/i, test.name + ": opening date gap is explained");
     assert.deepEqual(await page.locator("#about-links a").evaluateAll(links => links.map(a => a.href)), [
       "https://abdymok.github.io/the-ladder/",
       "https://abdymok.github.io/40/articles/critical-infrastructure-damage.html",
