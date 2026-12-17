@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ee">
+<title>The Black Square</title>
+<style>
+:root{color-scheme:light;--paper:#f5f3ee;--ink:#0b0b0b;--red:#a51f35;--gap:2px}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--paper)}
+body{font-family:Arial,Helvetica,sans-serif}
+#field{position:fixed;inset:0;display:grid;gap:var(--gap);place-content:center;overflow:hidden}
+.mark{display:block;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mark.red{background:var(--red)}
+.mark:focus-visible{outline:2px solid var(--paper);outline-offset:-3px;box-shadow:inset 0 0 0 2px var(--ink);z-index:1}
+#popup-layer{position:fixed;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none}
+#popup-layer[hidden]{display:none}
+#popup{position:relative;width:min(42vw,176px);aspect-ratio:1;min-width:112px;max-width:176px;display:grid;place-items:center;padding:14px;background:var(--ink);color:var(--paper);box-shadow:0 8px 36px #0003;pointer-events:auto}
+#popup.red{background:var(--red)}
+#popup-content{text-align:center}
+#popup-number{font:500 clamp(19px,4vw,27px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
+#popup-kind{font:10px/1.3 Arial,Helvetica,sans-serif;margin-top:9px;opacity:.82}
+#close{position:absolute;top:5px;right:7px;border:0;padding:4px;background:transparent;color:inherit;font:20px/1 Arial,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){#popup{animation:appear .12s ease-out}}
+@keyframes appear{from{transform:scale(.88);opacity:.6}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<main id="field" aria-label="Field of 1,825 marks"></main>
+<div id="popup-layer" hidden>
+ <section id="popup" role="dialog" aria-modal="true" aria-label="Selected mark">
+  <button id="close" type="button" aria-label="Close">×</button>
+  <div id="popup-content">
+   <div id="popup-number"></div>
+   <div id="popup-kind"></div>
+  </div>
+ </section>
+</div>
+<script>
+(()=> {
+ const TOTAL=1825,OBS=1250,field=document.getElementById("field");
+ const layer=document.getElementById("popup-layer"),popup=document.getElementById("popup");
+ const number=document.getElementById("popup-number"),kind=document.getElementById("popup-kind");
+ const close=document.getElementById("close");
+ let active=null;
+ function select(n,el){
+  if(active)active.setAttribute("aria-pressed","false");
+  active=el;active.setAttribute("aria-pressed","true");
+  const red=n>=OBS;
+  popup.classList.toggle("red",red);
+  number.textContent=String(n+1).padStart(4,"0");
+  kind.textContent=red?"Derived unit":"Source observation";
+  layer.hidden=false;
+  close.focus({preventScroll:true});
+ }
+ function dismiss(){
+  layer.hidden=true;
+  if(active){active.setAttribute("aria-pressed","false");active.focus({preventScroll:true});active=null}
+ }
+ function layout(){
+  const w=window.innerWidth,h=window.innerHeight,gap=2;
+  let best={size:0,cols:1,rows:TOTAL};
+  for(let cols=1;cols<=TOTAL;cols++){
+   const rows=Math.ceil(TOTAL/cols);
+   const size=Math.min((w-gap*(cols-1))/cols,(h-gap*(rows-1))/rows);
+   if(size>best.size)best={size,cols,rows};
+  }
+  field.style.gridTemplateColumns="repeat("+best.cols+","+best.size+"px)";
+  field.style.gridTemplateRows="repeat("+best.rows+","+best.size+"px)";
+  field.style.gap=gap+"px";
+ }
+ const fragment=document.createDocumentFragment();
+ for(let n=0;n<TOTAL;n++){
+  const b=document.createElement("button");
+  b.type="button";b.className="mark"+(n>=OBS?" red":"");
+  b.setAttribute("aria-label","Mark "+String(n+1).padStart(4,"0")+(n>=OBS?", derived unit":", source observation"));
+  b.setAttribute("aria-pressed","false");
+  b.addEventListener("click",()=>select(n,b));
+  fragment.appendChild(b);
+ }
+ field.appendChild(fragment);
+ close.addEventListener("click",dismiss);
+ layer.addEventListener("click",e=>{if(e.target===layer)dismiss()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!layer.hidden)dismiss()});
+ window.addEventListener("resize",layout,{passive:true});
+ window.addEventListener("orientationchange",layout,{passive:true});
+ layout();
+})();
+</script>
+</body>
+</html>
