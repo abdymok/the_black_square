@@ -2,7 +2,7 @@ name: Black Square data build check
 
 on:
   push:
-    branches: [publication-2026-12-12, production]
+    branches: [publication-2026-12-12, publication-2026-12-18, production]
     paths:
       - "index.html"
       - "data-source-manifest.json"
@@ -30,7 +30,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: abdymok/the-ladder
-          ref: 68043c55e772e312263b468dd60b8a2a800138d0
+          ref: 4a9a4b00cee8d394c6c415cd5a2da05f5f057c41
           path: the-ladder
           persist-credentials: false
       - name: Set up Python
@@ -64,6 +64,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: black-square-beta33-2026-12-12
+          name: black-square-beta33-2026-12-18
           path: artifacts/black-square-*.png
           if-no-files-found: warn
