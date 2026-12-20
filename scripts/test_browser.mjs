@@ -64,7 +64,7 @@ try {
     assert.equal(metrics.grey, 1388, test.name + ": grey source marks");
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
-    assert.equal(metrics.label, "The Black Square, 2,015 marks", test.name + ": accessible label");
+    assert.equal(metrics.label, "The Black Square, 2,036 marks", test.name + ": accessible label");
     assert.equal(metrics.sequenceDates.length, 2036, test.name + ": every mark has a date");
     const khmelnytskyDate = await page.locator('#field .mark[data-record-id="obs-ua-khm-khmelnytsky-district-2026-12-05-residential-strike-01"]').getAttribute("data-date");
     assert.equal(khmelnytskyDate, "2026-12-05", test.name + ": embedded date in Khmelnytsky record");
@@ -159,7 +159,7 @@ try {
       "https://abdymok.github.io/40/articles/critical-infrastructure-damage.html",
       "https://abdymok.github.io/",
     ]);
-    assert.match(await page.locator("#about-figures").innerText(), /1,371 observations and 648 deaths.*598.*difference of 50/);
+    assert.match(await page.locator("#about-figures").innerText(), /1,388 observations and 648 deaths.*598.*difference of 50/);
     await page.screenshot({ path: "artifacts/black-square-" + test.name + "-about.png" });
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#about-layer").isHidden(), true, test.name + ": Escape closes About");
