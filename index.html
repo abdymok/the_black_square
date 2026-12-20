@@ -172,8 +172,10 @@ function layout(){
   let best={size:0,cols:1,rows:TOTAL};
   for(let c=1;c<=TOTAL;c++){const rows=Math.ceil(TOTAL/c),size=Math.min((w-gap*(c-1))/c,(h-gap*(rows-1))/rows);if(size>best.size)best={size,cols:c,rows}}
   cols=best.cols;
-  field.style.gridTemplateColumns="repeat("+best.cols+","+best.size+"px)";
-  field.style.gridTemplateRows="repeat("+best.rows+","+best.size+"px)";
+  // Keep the calendar grid compact: leave a deliberate black margin around the marks.
+  const markSize=best.size*0.78;
+  field.style.gridTemplateColumns="repeat("+best.cols+","+markSize+"px)";
+  field.style.gridTemplateRows="repeat("+best.rows+","+markSize+"px)";
   field.style.gap=gap+"px";
   // Fill complete rows from the bottom. Align a partial final row to the left.
   const remainder=TOTAL%best.cols;
