@@ -325,7 +325,12 @@ def main() -> int:
 
     if args.check:
         if original != expected:
+            offset = next((i for i, (left, right) in enumerate(zip(original, expected)) if left != right), min(len(original), len(expected)))
             print("FAIL: index.html is not generated from the pinned Ladder inputs", file=sys.stderr)
+            print(f"First difference at byte/character {offset}", file=sys.stderr)
+            print(f"Actual:   {original[max(0, offset - 100):offset + 180]!r}", file=sys.stderr)
+            print(f"Expected: {expected[max(0, offset - 100):offset + 180]!r}", file=sys.stderr)
+            print(f"Lengths: actual={len(original)}, expected={len(expected)}", file=sys.stderr)
             return 1
         print(
             f"PASS: {len(data['obs'])} observations + {data['meas']['ledger']} deaths "

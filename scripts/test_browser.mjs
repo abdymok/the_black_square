@@ -26,7 +26,7 @@ try {
 
     await page.goto(url, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(
-      () => document.querySelectorAll("#field .mark").length === 2015,
+      () => document.querySelectorAll("#field .mark").length === 2036,
       null,
       { timeout: 45000 }
     );
@@ -43,7 +43,7 @@ try {
       firstMarkLabel: document.querySelector("#field .mark").getAttribute("aria-label"),
       first: document.querySelector("#field .mark").getBoundingClientRect().toJSON(),
       second: document.querySelectorAll("#field .mark")[1].getBoundingClientRect().toJSON(),
-      last: document.querySelectorAll("#field .mark")[2014].getBoundingClientRect().toJSON(),
+      last: document.querySelectorAll("#field .mark")[2035].getBoundingClientRect().toJSON(),
       field: document.getElementById("field").getBoundingClientRect().toJSON(),
       grid: (() => {
         const marks = Array.from(document.querySelectorAll("#field .mark"));
@@ -59,13 +59,13 @@ try {
       sequenceKinds: Array.from(document.querySelectorAll("#field .mark")).map(el => el.dataset.kind),
     }));
 
-    assert.equal(metrics.total, 2015, test.name + ": total mark count");
-    assert.equal(metrics.red, 644, test.name + ": red death marks");
-    assert.equal(metrics.grey, 1371, test.name + ": grey source marks");
+    assert.equal(metrics.total, 2036, test.name + ": total mark count");
+    assert.equal(metrics.red, 648, test.name + ": red death marks");
+    assert.equal(metrics.grey, 1388, test.name + ": grey source marks");
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
-    assert.equal(metrics.label, "The Black Square, 2,015 marks", test.name + ": accessible label");
-    assert.equal(metrics.sequenceDates.length, 2015, test.name + ": every mark has a date");
+    assert.equal(metrics.label, "The Black Square, 2,036 marks", test.name + ": accessible label");
+    assert.equal(metrics.sequenceDates.length, 2036, test.name + ": every mark has a date");
     const khmelnytskyDate = await page.locator('#field .mark[data-record-id="obs-ua-khm-khmelnytsky-district-2026-12-05-residential-strike-01"]').getAttribute("data-date");
     assert.equal(khmelnytskyDate, "2026-12-05", test.name + ": embedded date in Khmelnytsky record");
     assert.equal(metrics.sequenceDates.every((date, i, dates) => i === 0 || dates[i - 1] <= date), true, test.name + ": one nondecreasing date sequence");
@@ -124,11 +124,11 @@ try {
     if (test.touch) await firstDeath.tap();
     else await firstDeath.click();
     await page.waitForFunction(
-      () => document.getElementById("popup-note").textContent.includes("594")
+      () => document.getElementById("popup-note").textContent.includes("598")
     );
     const deathNote = await page.locator("#popup-note").innerText();
-    assert.match(deathNote, /644 deaths/);
-    assert.match(deathNote, /594 on 2026-12-17/);
+    assert.match(deathNote, /648 deaths/);
+    assert.match(deathNote, /598 on 2026-12-19/);
     const deathBody = await page.locator("#popup-body").innerText();
     assert.match(deathBody, /Public-minimum status: not reassessed since 9 December 2026/, test.name + ": public-minimum status is rendered");
     assert.ok((await page.locator("#popup-body a[href]").count()) > 0, "death record source links");
@@ -159,7 +159,7 @@ try {
       "https://abdymok.github.io/40/articles/critical-infrastructure-damage.html",
       "https://abdymok.github.io/",
     ]);
-    assert.match(await page.locator("#about-figures").innerText(), /1,371 observations and 644 deaths.*594.*difference of 50/);
+    assert.match(await page.locator("#about-figures").innerText(), /1,388 observations and 648 deaths.*598.*difference of 50/);
     await page.screenshot({ path: "artifacts/black-square-" + test.name + "-about.png" });
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#about-layer").isHidden(), true, test.name + ": Escape closes About");
