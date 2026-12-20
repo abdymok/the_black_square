@@ -269,7 +269,7 @@ const longDate=(d,year)=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",Obj
 const firstDate=recordDate(ALL[placement[0]]),lastDate=recordDate(ALL[placement[TOTAL-1]]);
 const range=longDate(firstDate,firstDate.slice(0,4)!==lastDate.slice(0,4))+" – "+longDate(lastDate,true);
 $("cap-dates").textContent=range;
-$("about-dates").textContent=range;
+$("about-dates").textContent="Updated through "+longDate(lastDate,false)+". Coverage: "+range;
 $("about-figures").textContent="As of "+longDate(DATA.meas.pmAsOf,false)+" there are "+fmt(OBS)+" observations and "+fmt(UNITS)+" deaths in the ledger. The public minimum, "+fmt(DATA.meas.pm)+", is a separate running figure built from dated updates. The difference of "+fmt(UNITS-DATA.meas.pm)+" is not a list of particular people.";
 cap.hidden=false;
 function openAbout(){field.inert=true;cap.inert=true;aboutLayer.hidden=false;about.scrollTop=0;$("about-close").focus({preventScroll:true})}
