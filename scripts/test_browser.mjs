@@ -43,7 +43,7 @@ try {
       firstMarkLabel: document.querySelector("#field .mark").getAttribute("aria-label"),
       first: document.querySelector("#field .mark").getBoundingClientRect().toJSON(),
       second: document.querySelectorAll("#field .mark")[1].getBoundingClientRect().toJSON(),
-      last: document.querySelectorAll("#field .mark")[2035].getBoundingClientRect().toJSON(),
+      last: document.querySelectorAll("#field .mark")[2045].getBoundingClientRect().toJSON(),
       field: document.getElementById("field").getBoundingClientRect().toJSON(),
       grid: (() => {
         const marks = Array.from(document.querySelectorAll("#field .mark"));
