@@ -10,7 +10,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VHP16V6HE8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-VHP16V6HE8',{linker:{domains:['abdymok.substack.com']}});</script>
 <style>
-:root{color-scheme:dark;--paper:#f5f3ee;--ink:#0b0b0b;--red:#a51f35;--gap:1px;--cap:40px;--quiet:#8c8c8c}
+:root{color-scheme:dark;--paper:#f5f3ee;--ink:#0b0b0b;--red:#a51f35;--gap:1px;--fill:1;--cap:40px;--quiet:#8c8c8c}
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
 body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 
@@ -167,16 +167,38 @@ placement.forEach(n=>fragment.appendChild(buttons[n]));field.appendChild(fragmen
 buttons[placement[0]].tabIndex=0;
 
 function layout(){
-  const w=field.clientWidth,h=field.clientHeight,gap=1;
+  const w=field.clientWidth,h=field.clientHeight;
   if(!w||!h)return;
-  let best={size:0,cols:1,rows:TOTAL};
-  for(let c=1;c<=TOTAL;c++){const rows=Math.ceil(TOTAL/c),size=Math.min((w-gap*(c-1))/c,(h-gap*(rows-1))/rows);if(size>best.size)best={size,cols:c,rows}}
+  // Mark size is derived from the viewport. Gap and fill are tuned in CSS: --gap is the space between marks,
+  // --fill is the share of each fitted cell a mark occupies (1 = the grid spans the whole field).
+  const root=getComputedStyle(document.documentElement);
+  const gap=Math.max(0,parseFloat(root.getPropertyValue("--gap"))||0);
+  const fill=Math.min(1,Math.max(.4,parseFloat(root.getPropertyValue("--fill"))||1));
+  const dpr=window.devicePixelRatio||1;
+  // Whole device pixels keep every square and every gap identical.
+  const snap=v=>Math.floor(v*dpr+1e-6)/dpr;
+  // The largest square that fits fixes the mark size. Several column counts can share that size, so take the one
+  // with the smallest outer margin (the larger of the side and top/bottom margins), which never enlarges the squares.
+  let S=0;const fits=[];
+  for(let c=1;c<=TOTAL;c++){
+    const rows=Math.ceil(TOTAL/c),size=snap(Math.min((w-gap*(c-1))/c,(h-gap*(rows-1))/rows));
+    fits.push({cols:c,rows,size});if(size>S)S=size;
+  }
+  const markSize=snap(S*fill);
+  let best=null;
+  fits.forEach(f=>{
+    if(f.size!==S)return;
+    const mx=(w-(f.cols*markSize+gap*(f.cols-1)))/2,my=(h-(f.rows*markSize+gap*(f.rows-1)))/2;
+    const score=Math.max(mx,my),waste=f.cols*f.rows-TOTAL;
+    if(!best||score<best.score-1e-6||(Math.abs(score-best.score)<=1e-6&&waste<best.waste))best={cols:f.cols,rows:f.rows,score,waste};
+  });
   cols=best.cols;
-  // Keep the calendar grid compact: leave a deliberate black margin around the marks.
-  const markSize=best.size*0.78;
+  const usedW=best.cols*markSize+gap*(best.cols-1),usedH=best.rows*markSize+gap*(best.rows-1);
   field.style.gridTemplateColumns="repeat("+best.cols+","+markSize+"px)";
   field.style.gridTemplateRows="repeat("+best.rows+","+markSize+"px)";
   field.style.gap=gap+"px";
+  field.style.placeContent="start";
+  field.style.padding=snap(Math.max(0,(h-usedH)/2))+"px 0 0 "+snap(Math.max(0,(w-usedW)/2))+"px";
   // Fill complete rows from the bottom. Align a partial final row to the left.
   const remainder=TOTAL%best.cols;
   const completeCount=TOTAL-remainder;
