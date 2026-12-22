@@ -26,5 +26,26 @@
     "source_references_are_metadata_only": true
   },
   "publication_authorized": false,
-  "note": "This preview feed does not replace the production r3 input. A is not inferred; P is not allocated per incident; no source versions or claim-source links are present."
+  "note": "Composite visual preview only: observation marks remain a count-only legacy r3 snapshot; fatality marks use candidate v2 D. This is not a unified v2 dataset or production release.",
+  "legacy_observation_snapshot": {
+    "snapshot_id": "ukraine-at-war-2026-12-21-r3",
+    "source_manifest_path": "data-source-manifest.json",
+    "source_manifest_blob_sha1": "b937a24841291b25729e14cffda8c9fc47568bbb",
+    "ladder_repository": "abdymok/the-ladder",
+    "ladder_commit": "8c88b0533f957f1542499f826650d5e249bc3df7",
+    "counts": {
+      "observations": 1388,
+      "approved": 1342,
+      "review": 46
+    },
+    "use": "COUNT_ONLY_LEGACY_R3_OBSERVATION_MARKS"
+  },
+  "preview_composition": {
+    "observation_marks": 1388,
+    "observation_semantics": "LEGACY_R3_COUNT_ONLY",
+    "documented_death_marks": 666,
+    "documented_death_semantics": "CANDIDATE_V2_D",
+    "total_marks": 2054,
+    "chronological_order": "NOT_ASSERTED"
+  }
 }
