@@ -1,0 +1,30 @@
+{
+  "version": "0.1.0-proposed",
+  "status": "PREVIEW_ONLY_NOT_RELEASED",
+  "feed_path": "data/fatality-register-v2-preview-0.1.0-proposed.json",
+  "feed_blob_sha": "90ba7333aa15bda2ad812824e66f61f59ab9c4af",
+  "source_repository": "abdymok/40",
+  "source_commit": "f93535e123b2b90d8c9d78ab7fcb468703cc59d5",
+  "source_path": "fatality-ledger/consumer-preview/p1-v2-consumer-transport-0.1.0-proposed.json",
+  "source_blob_sha1": "90ba7333aa15bda2ad812824e66f61f59ab9c4af",
+  "freeze_id": "P1-V2-FREEZE-2026-12-22-01",
+  "candidate_only": true,
+  "measures": {
+    "D": 666,
+    "A": "NOT_COMPUTED",
+    "P": 616,
+    "P_as_of": "2026-12-21",
+    "P_history": "PARTIAL"
+  },
+  "record_counts": {
+    "incidents": 291,
+    "source_metadata_references": 866
+  },
+  "lineage_limits": {
+    "source_version_records": 0,
+    "claim_source_links": 0,
+    "source_references_are_metadata_only": true
+  },
+  "publication_authorized": false,
+  "note": "This preview feed does not replace the production r3 input. A is not inferred; P is not allocated per incident; no source versions or claim-source links are present."
+}
