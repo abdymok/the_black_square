@@ -5,6 +5,8 @@ on:
     branches: [publication-2026-12-12, publication-2026-12-18, production]
     paths:
       - "index.html"
+      - "v2-preview.html"
+      - "data/**"
       - "data-source-manifest.json"
       - "scripts/**"
       - ".github/workflows/data-build-check.yml"
@@ -13,6 +15,8 @@ on:
     branches: [production]
     paths:
       - "index.html"
+      - "v2-preview.html"
+      - "data/**"
       - "data-source-manifest.json"
       - "scripts/**"
       - ".github/workflows/data-build-check.yml"
@@ -60,6 +64,8 @@ jobs:
           exit 1
       - name: Run phone and desktop browser checks
         run: node scripts/test_browser.mjs
+      - name: Run P1 v2 candidate preview browser and touch checks
+        run: node scripts/test_v2_preview.mjs
       - name: Upload rendered review screenshots
         if: always()
         uses: actions/upload-artifact@v4
