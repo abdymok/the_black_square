@@ -78,6 +78,7 @@ try{
  if(manifest.status!=="PREVIEW_ONLY_NOT_RELEASED"||!feed.candidate_only)throw new Error("Preview manifest/feed status is not candidate-only");
  if(await gitBlobSha1(feedText)!==manifest.feed_blob_sha)throw new Error("Candidate feed blob pin mismatch");
  if(await gitBlobSha1(legacyText)!==manifest.legacy_observation_snapshot.source_manifest_blob_sha1)throw new Error("Legacy observation manifest blob pin mismatch");
+ if(feed.source_snapshot.commit!==manifest.source_snapshot_commit)throw new Error("Candidate feed source snapshot pin mismatch");
  const obs=manifest.legacy_observation_snapshot.counts.observations;
  if(legacy.snapshot_id!==manifest.legacy_observation_snapshot.snapshot_id||legacy.expected.observations!==obs)throw new Error("Legacy observation snapshot does not match the pinned count");
  const {D,A,P}=feed.measures;
