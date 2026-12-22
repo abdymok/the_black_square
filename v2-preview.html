@@ -74,6 +74,7 @@ try{
  if(!manifestResponse.ok||!feedResponse.ok||!legacyResponse.ok)throw new Error("One or more pinned preview inputs could not be loaded");
  const [manifestText,feedText,legacyText]=await Promise.all([manifestResponse.text(),feedResponse.text(),legacyResponse.text()]);
  const manifest=JSON.parse(manifestText),feed=JSON.parse(feedText),legacy=JSON.parse(legacyText);
+ if(await gitBlobSha1(manifestText)!=="7464bed2ef0c346e404d1a6fe984babd7f865dfa")throw new Error("Preview manifest blob pin mismatch");
  if(manifest.status!=="PREVIEW_ONLY_NOT_RELEASED"||!feed.candidate_only)throw new Error("Preview manifest/feed status is not candidate-only");
  if(await gitBlobSha1(feedText)!==manifest.feed_blob_sha)throw new Error("Candidate feed blob pin mismatch");
  if(await gitBlobSha1(legacyText)!==manifest.legacy_observation_snapshot.source_manifest_blob_sha1)throw new Error("Legacy observation manifest blob pin mismatch");
