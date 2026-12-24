@@ -311,7 +311,7 @@ def render_html(html: str, data: dict[str, Any]) -> str:
         updated, "noscript count"
     )
     updated = check_once(
-        r'const TOTAL=[0-9,]+,OBS=[0-9,]+,UNITS=[0-9,]+(?:,INCIDENTS=[0-9,]+)?;',
+        r'const TOTAL=[0-9,]+,OBS=[0-9,]+,UNITS=[0-9,]+(?:,INCIDENTS=[0-9,]+)?(?:,DEATHS=[0-9,]+)?;',
         f'const TOTAL={total},OBS={obs_count},UNITS={units},INCIDENTS={incidents},DEATHS={deaths};',
         updated, "runtime count constants"
     )
