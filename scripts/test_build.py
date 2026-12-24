@@ -32,31 +32,34 @@ class BuildTests(unittest.TestCase):
             "scope_classification": "civilian", "evidence_classification": "official",
             "last_verified_date": "2026-12-12", "current_public_minimum_status": "included",
             "sources": [{"publisher": "Police", "source_type": "official", "url": "https://example.test/police"}],
+            "visual_mark_contribution": {"value": 1, "status": "shown"},
         }
         result = compact_incident(source)
         self.assertEqual(result["deaths"], 1)
         self.assertEqual(result["pm"], "included")
         self.assertEqual(result["src"][0]["pub"], "Police")
         self.assertEqual(result["settle"], "Kyiv")
+        self.assertEqual(result["visualMarks"], 1)
+        self.assertIsNone(result["aggregateSymbol"])
 
     def test_render_html_updates_counts_and_provenance(self):
         data = {
             "obs": [{"id": "o1"}], "inc": [{"id": "i1"}],
-            "meas": {"ledger": 2, "pm": 1, "pmAsOf": "2026-12-12"},
+            "meas": {"ledger": 2, "visualMarks": 1, "aggregateSymbols": 1, "pm": 1, "pmAsOf": "2026-12-12"},
             "meta": [], "sourceBlobSHAs": [], "sourceInventoryBlobSHA": "abc",
         }
         html = (
             '<meta name="description" content="An artwork of 1,825 selectable marks. Black marks">'
-            '<meta property="og:description" content="1,825 selectable marks: 1,250 source observations and 575 documented deaths.">'
+            '<meta property="og:description" content="1,825 selectable marks: 1,250 source observations and 575 documented deaths; individual visual marks: 575; aggregate symbols: 0.">'
             '<noscript>The Black Square needs JavaScript to show its 1,825 marks.</noscript>'
             '<script>const DATA={"obs":[],"inc":[],"meas":{},"meta":[],"sourceBlobSHAs":[]};\n(()=>{'
-            'const TOTAL=1825,OBS=1250,UNITS=575; if(O.length!==OBS||I.length!==247)</script>'
+            'const TOTAL=1825,OBS=1250,UNITS=575,INCIDENTS=247,DEATHS=575; if(O.length!==OBS||I.length!==247)</script>'
         )
         rendered = render_html(html, data)
         self.assertIn("An artwork of 3 selectable marks", rendered)
-        self.assertIn("3 selectable marks: 1 source observations and 2 documented deaths", rendered)
+        self.assertIn("3 selectable marks: 1 source observations and 2 documented deaths; individual visual marks: 1; aggregate symbols: 1", rendered)
         self.assertIn("show its 3 marks", rendered)
-        self.assertIn("const TOTAL=3,OBS=1,UNITS=2,INCIDENTS=1;", rendered)
+        self.assertIn("const TOTAL=3,OBS=1,UNITS=2,INCIDENTS=1,DEATHS=2;", rendered)
         self.assertIn("I.length!==INCIDENTS", rendered)
         self.assertIn('"sourceInventoryBlobSHA":"abc"', rendered)
         embedded = rendered.split("const DATA=", 1)[1].split(";\n(()=>{", 1)[0]
@@ -67,14 +70,16 @@ class BuildTests(unittest.TestCase):
         manifest = {"expected": {
             "observations": 1, "incidents": 1, "approved_observations": 1,
             "review_observations": 0, "documented_deaths": 2,
+            "visual_marks": 2, "aggregate_symbols": 0,
             "public_minimum": 1, "public_minimum_as_of": "2026-12-12",
             "total_marks": 3, "scope_deaths": {"civilian": 2},
         }}
-        fatality = {"measures": {"current_ledger_toll": 2, "accepted_incident_contribution": 2,
+        fatality = {"measures": {"current_ledger_toll": 2, "accepted_incident_contribution": {"value": None, "status": "NOT_COMPUTED"},
+                                 "visual_mark_total": 2, "aggregate_symbol_total": 0,
                                  "public_minimum": 1, "public_minimum_as_of": "2026-12-12"},
                     "scope_summary": {"documented_deaths_by_scope": {"civilian": 2}}}
         obs = [{"id": "o1", "review": "approved"}]
-        inc = [{"id": "i1", "deaths": 2}]
+        inc = [{"id": "i1", "deaths": 2, "visualMarks": 2, "aggregateSymbol": None}]
         validate_counts(obs, inc, fatality, manifest)
         with self.assertRaises(ValueError):
             validate_counts(obs, inc + [{"id": "i2", "deaths": 1}], fatality, manifest)
