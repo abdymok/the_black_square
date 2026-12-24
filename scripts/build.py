@@ -87,6 +87,8 @@ def compact_incident(record: dict[str, Any]) -> dict[str, Any]:
         "country": location.get("country"),
         "desc": record["incident_description"],
         "deaths": record["documented_deaths"],
+        "visualMarks": int((record.get("visual_mark_contribution") or {}).get("value") or 0),
+        "aggregateSymbol": ({"value": int((record.get("aggregate_symbol") or {}).get("value") or 0), "deaths": int((record.get("aggregate_symbol") or {}).get("deaths") or 0), "status": (record.get("aggregate_symbol") or {}).get("status")} if record.get("aggregate_symbol") else None),
         "scope": record["scope_classification"],
         "evid": record["evidence_classification"],
         "verified": record.get("last_verified_date"),
@@ -119,8 +121,15 @@ def validate_counts(observations: list[dict[str, Any]], incidents: list[dict[str
         fail(f"Documented-death total {deaths} != {expected['documented_deaths']}")
     if deaths != fatality["measures"]["current_ledger_toll"]:
         fail("Incident sum disagrees with the fatality feed's current ledger toll")
-    if deaths != fatality["measures"]["accepted_incident_contribution"]:
-        fail("Incident sum disagrees with accepted incident contributions")
+    accepted = fatality["measures"].get("accepted_incident_contribution", {})
+    if accepted.get("status") != "NOT_COMPUTED" or accepted.get("value") is not None:
+        fail("Accepted incident contribution A must remain NOT_COMPUTED")
+    visual_marks = sum(int(row.get("visualMarks", 0)) for row in incidents)
+    aggregate_symbols = sum(int((row.get("aggregateSymbol") or {}).get("value", 0)) for row in incidents)
+    if visual_marks != expected["visual_marks"] or fatality["measures"].get("visual_mark_total") != visual_marks:
+        fail("Legacy visual mark selection does not reconcile")
+    if aggregate_symbols != expected["aggregate_symbols"] or fatality["measures"].get("aggregate_symbol_total") != aggregate_symbols:
+        fail("Aggregate symbol count does not reconcile")
     if fatality["measures"]["public_minimum"] != expected["public_minimum"]:
         fail("Public minimum disagrees with the frozen manifest")
     if fatality["measures"]["public_minimum_as_of"] != expected["public_minimum_as_of"]:
@@ -128,8 +137,8 @@ def validate_counts(observations: list[dict[str, Any]], incidents: list[dict[str
     scope = fatality["scope_summary"]["documented_deaths_by_scope"]
     if scope != expected["scope_deaths"] or sum(scope.values()) != deaths:
         fail("Scope breakdown does not reconcile to documented deaths")
-    if len(observations) + deaths != expected["total_marks"]:
-        fail("Total mark count does not reconcile")
+    if len(observations) + visual_marks + aggregate_symbols != expected["total_marks"]:
+        fail("Total selectable mark count does not reconcile")
 
 
 def load_inputs(ladder_root: Path, manifest: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
@@ -228,6 +237,10 @@ def load_inputs(ladder_root: Path, manifest: dict[str, Any]) -> tuple[dict[str, 
         "inc": incidents,
         "meas": {
             "ledger": fatality["measures"]["current_ledger_toll"],
+            "visualMarks": fatality["measures"]["visual_mark_total"],
+            "aggregateSymbols": fatality["measures"]["aggregate_symbol_total"],
+            "representedDeaths": fatality["measures"]["visual_mark_total"] + sum(int((row.get("aggregateSymbol") or {}).get("deaths", 0)) for row in incidents),
+            "withheldDeaths": fatality["measures"]["current_ledger_toll"] - (fatality["measures"]["visual_mark_total"] + sum(int((row.get("aggregateSymbol") or {}).get("deaths", 0)) for row in incidents)),
             "pm": fatality["measures"]["public_minimum"],
             "pmAsOf": fatality["measures"]["public_minimum_as_of"],
             "scope": fatality["scope_summary"]["documented_deaths_by_scope"],
@@ -276,9 +289,10 @@ def render_html(html: str, data: dict[str, Any]) -> str:
     encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     updated = html[:start] + encoded + html[end:]
 
-    total = data["obs"].__len__() + data["meas"]["ledger"]
+    total = len(data["obs"]) + data["meas"]["visualMarks"] + data["meas"]["aggregateSymbols"]
     obs_count = len(data["obs"])
-    units = data["meas"]["ledger"]
+    units = data["meas"]["visualMarks"] + data["meas"]["aggregateSymbols"]
+    deaths = data["meas"]["ledger"]
     incidents = len(data["inc"])
     fmt = lambda n: f"{n:,}"
 
@@ -287,8 +301,8 @@ def render_html(html: str, data: dict[str, Any]) -> str:
         f'content="An artwork of {fmt(total)} selectable marks.', updated, "description count"
     )
     updated = check_once(
-        r'content="[0-9,]+ selectable marks: [0-9,]+ source observations and [0-9,]+ documented deaths\.',
-        f'content="{fmt(total)} selectable marks: {fmt(obs_count)} source observations and {fmt(units)} documented deaths.',
+        r'content="[0-9,]+ selectable marks: [0-9,]+ source observations and [0-9,]+ documented deaths[^"]*',
+        f'content="{fmt(total)} selectable marks: {fmt(obs_count)} source observations and {fmt(deaths)} documented deaths; individual visual marks: {fmt(data["meas"]["visualMarks"])}; aggregate symbols: {fmt(data["meas"]["aggregateSymbols"])} (six deaths represented).',
         updated, "social description counts"
     )
     updated = check_once(
@@ -297,8 +311,8 @@ def render_html(html: str, data: dict[str, Any]) -> str:
         updated, "noscript count"
     )
     updated = check_once(
-        r'const TOTAL=[0-9,]+,OBS=[0-9,]+,UNITS=[0-9,]+(?:,INCIDENTS=[0-9,]+)?;',
-        f'const TOTAL={total},OBS={obs_count},UNITS={units},INCIDENTS={incidents};',
+        r'const TOTAL=[0-9,]+,OBS=[0-9,]+,UNITS=[0-9,]+(?:,INCIDENTS=[0-9,]+)?(?:,DEATHS=[0-9,]+)?;',
+        f'const TOTAL={total},OBS={obs_count},UNITS={units},INCIDENTS={incidents},DEATHS={deaths};',
         updated, "runtime count constants"
     )
     updated = check_once(
@@ -333,8 +347,8 @@ def main() -> int:
             print(f"Lengths: actual={len(original)}, expected={len(expected)}", file=sys.stderr)
             return 1
         print(
-            f"PASS: {len(data['obs'])} observations + {data['meas']['ledger']} deaths "
-            f"= {len(data['obs']) + data['meas']['ledger']} marks; "
+            f"PASS: {len(data['obs'])} observations + {data['meas']['visualMarks']} individual marks + "
+            f"{data['meas']['aggregateSymbols']} aggregate symbol = {len(data['obs']) + data['meas']['visualMarks'] + data['meas']['aggregateSymbols']} marks; "
             f"{len(data['inc'])} incidents; public minimum {data['meas']['pm']} "
             f"through {data['meas']['pmAsOf']}."
         )
@@ -342,8 +356,8 @@ def main() -> int:
 
     html_path.write_text(expected, encoding="utf-8", newline="")
     print(
-        f"Generated {html_path}: {len(data['obs'])} observations + {data['meas']['ledger']} deaths "
-        f"= {len(data['obs']) + data['meas']['ledger']} marks."
+        f"Generated {html_path}: {len(data['obs'])} observations + {data['meas']['visualMarks']} individual marks + "
+        f"{data['meas']['aggregateSymbols']} aggregate symbol = {len(data['obs']) + data['meas']['visualMarks'] + data['meas']['aggregateSymbols']} marks."
     )
     return 0
 

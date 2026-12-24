@@ -26,7 +26,7 @@ try {
 
     await page.goto(url, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(
-      () => document.querySelectorAll("#field .mark").length === 2046,
+      () => document.querySelectorAll("#field .mark").length === 2119,
       null,
       { timeout: 45000 }
     );
@@ -43,7 +43,7 @@ try {
       firstMarkLabel: document.querySelector("#field .mark").getAttribute("aria-label"),
       first: document.querySelector("#field .mark").getBoundingClientRect().toJSON(),
       second: document.querySelectorAll("#field .mark")[1].getBoundingClientRect().toJSON(),
-      last: document.querySelectorAll("#field .mark")[2045].getBoundingClientRect().toJSON(),
+      last: document.querySelectorAll("#field .mark")[2118].getBoundingClientRect().toJSON(),
       field: document.getElementById("field").getBoundingClientRect().toJSON(),
       grid: (() => {
         const marks = Array.from(document.querySelectorAll("#field .mark"));
@@ -59,13 +59,13 @@ try {
       sequenceKinds: Array.from(document.querySelectorAll("#field .mark")).map(el => el.dataset.kind),
     }));
 
-    assert.equal(metrics.total, 2046, test.name + ": total mark count");
-    assert.equal(metrics.red, 658, test.name + ": red death marks");
-    assert.equal(metrics.grey, 1388, test.name + ": grey source marks");
+    assert.equal(metrics.total, 2119, test.name + ": total mark count");
+    assert.equal(metrics.red, 691, test.name + ": red fatality symbols");
+    assert.equal(metrics.grey, 1428, test.name + ": grey source marks");
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
-    assert.equal(metrics.label, "The Black Square, 2,046 marks", test.name + ": accessible label");
-    assert.equal(metrics.sequenceDates.length, 2046, test.name + ": every mark has a date");
+    assert.equal(metrics.label, "The Black Square, 2,119 marks", test.name + ": accessible label");
+    assert.equal(metrics.sequenceDates.length, 2119, test.name + ": every mark has a date");
     const khmelnytskyDate = await page.locator('#field .mark[data-record-id="obs-ua-khm-khmelnytsky-district-2026-12-05-residential-strike-01"]').getAttribute("data-date");
     assert.equal(khmelnytskyDate, "2026-12-05", test.name + ": embedded date in Khmelnytsky record");
     assert.equal(metrics.sequenceDates.every((date, i, dates) => i === 0 || dates[i - 1] <= date), true, test.name + ": one nondecreasing date sequence");
@@ -124,14 +124,24 @@ try {
     if (test.touch) await firstDeath.tap();
     else await firstDeath.click();
     await page.waitForFunction(
-      () => document.getElementById("popup-note").textContent.includes("608")
+      () => document.getElementById("popup-note").textContent.includes("640")
     );
     const deathNote = await page.locator("#popup-note").innerText();
-    assert.match(deathNote, /658 deaths/);
-    assert.match(deathNote, /608 on 2026-12-20/);
+    assert.match(deathNote, /697/);
+    assert.match(deathNote, /690 individual marks/);
+    assert.match(deathNote, /640 through 2026-12-23/);
     const deathBody = await page.locator("#popup-body").innerText();
-    assert.match(deathBody, /Public-minimum status: not reassessed since 9 December 2026/, test.name + ": public-minimum status is rendered");
+    assert.match(deathBody, /Public-minimum status: not supplied/, test.name + ": absent per-record public-minimum status is not invented");
     assert.ok((await page.locator("#popup-body a[href]").count()) > 0, "death record source links");
+    await page.locator("#close").click();
+    await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
+
+    const zapAggregate = page.locator('#field .mark[data-record-id="UA-ZAP-ZAPORIZHIA-2026-12-22-EVENING-ATTACK-SIX-KILLED::aggregate"]');
+    assert.equal(await zapAggregate.count(), 1, test.name + ": six-death aggregate is one symbol");
+    if (test.touch) await zapAggregate.tap(); else await zapAggregate.click();
+    await page.waitForFunction(() => !document.getElementById("popup-layer").hidden);
+    assert.match(await page.locator("#popup-body").innerText(), /One aggregate symbol representing 6 documented deaths/);
+    assert.match(await page.locator("#popup-body").innerText(), /individual victims are not split into marks/);
     await page.locator("#close").click();
     await page.waitForFunction(() => document.getElementById("popup-layer").hidden);
 
@@ -159,7 +169,7 @@ try {
       "https://abdymok.github.io/40/articles/critical-infrastructure-damage.html",
       "https://abdymok.github.io/",
     ]);
-    assert.match(await page.locator("#about-figures").innerText(), /1,388 observations and 658 deaths.*608.*difference of 50/);
+    assert.match(await page.locator("#about-figures").innerText(), /1,428 source observations.*697 deaths.*690 individual marks.*NOT_COMPUTED.*640/);
     await page.screenshot({ path: "artifacts/black-square-" + test.name + "-about.png" });
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#about-layer").isHidden(), true, test.name + ": Escape closes About");
