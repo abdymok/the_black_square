@@ -30,7 +30,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: abdymok/the-ladder
-          ref: 9aeff85a946bfe1b7594121164b7327f19f4c628
+          ref: 3eb18b65f286a637675d73ede58660e91417f889
           path: the-ladder
           persist-credentials: false
       - name: Set up Python
