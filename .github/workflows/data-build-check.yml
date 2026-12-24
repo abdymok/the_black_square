@@ -30,7 +30,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: abdymok/the-ladder
-          ref: 8c88b0533f957f1542499f826650d5e249bc3df7
+          ref: 9aeff85a946bfe1b7594121164b7327f19f4c628
           path: the-ladder
           persist-credentials: false
       - name: Set up Python
@@ -64,6 +64,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: black-square-2026-12-21-r3
+          name: black-square-2026-12-24-r1
           path: artifacts/black-square-*.png
           if-no-files-found: warn
