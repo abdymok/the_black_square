@@ -302,7 +302,7 @@ def render_html(html: str, data: dict[str, Any]) -> str:
     )
     updated = check_once(
         r'content="[0-9,]+ selectable marks: [0-9,]+ source observations and [0-9,]+ documented deaths[^"]*',
-        f'content="{fmt(total)} selectable marks: {fmt(obs_count)} source observations and {fmt(deaths)} documented deaths ({fmt(data["meas"]["visualMarks"])} individual marks plus {fmt(data["meas"]["aggregateSymbols"])} aggregate symbol representing six deaths).',
+        f'content="{fmt(total)} selectable marks: {fmt(obs_count)} source observations and {fmt(deaths)} documented deaths; individual visual marks: {fmt(data["meas"]["visualMarks"])}; aggregate symbols: {fmt(data["meas"]["aggregateSymbols"])} (six deaths represented).',
         updated, "social description counts"
     )
     updated = check_once(
