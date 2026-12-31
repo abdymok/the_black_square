@@ -75,8 +75,8 @@ try {
     assert.equal(await page.locator("#field .mark").first().getAttribute("aria-label"), metrics.firstMarkLabel, test.name + ": first mark has its chronological accessible name");
     const firstFourDays = await page.locator("#field .mark").evaluateAll(marks => marks.filter(mark => mark.dataset.date >= "2026-10-01" && mark.dataset.date <= "2026-10-04").map(mark => ({ date: mark.dataset.date, kind: mark.dataset.kind })));
     assert.ok(firstFourDays.some(mark => mark.date === "2026-10-01" && mark.kind === "observation"), test.name + ": 1 October has source observations");
-    assert.ok(firstFourDays.every(mark => mark.kind === "observation"), test.name + ": 1–4 October contain no death marks");
-    assert.equal(await page.locator("#field .mark.red").first().getAttribute("data-date"), "2026-10-05", test.name + ": first death mark is dated 5 October");
+    assert.equal(firstFourDays.filter(mark => mark.kind === "unit").length, 10, test.name + ": 1–4 October contain the ten newly reconciled individual death marks");
+    assert.equal(await page.locator("#field .mark.red").first().getAttribute("data-date"), "2026-10-01", test.name + ": first death mark is dated 1 October");
     assert.equal(await page.locator("#field .mark").first().evaluate(el => el.tagName), "BUTTON", test.name + ": marks are native buttons");
     assert.equal(await page.locator("#field .mark").evaluateAll(marks => marks.every(mark => (mark.getAttribute("aria-label") || "").trim().length > 0)), true, test.name + ": every mark has an accessible name");
     assert.equal(await page.locator("#popup").getAttribute("aria-modal"), "true", test.name + ": record popup is modal");
