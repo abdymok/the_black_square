@@ -163,13 +163,13 @@ try {
     assert.match(await page.locator("#about").innerText(), /Military deaths are not counted/);
     assert.match(await page.locator("#about").innerText(), /92-day record closes/);
     assert.match(await page.locator("#about").innerText(), /first death entered in the ledger is dated 5 October 2026/i, test.name + ": opening death date is explained");
-    assert.match(await page.locator("#about").innerText(), /no red squares for 1–4 October/i, test.name + ": opening date gap is explained");
+    assert.match(await page.locator("#about").innerText(), /opening days include individual deaths/i, test.name + ": opening date gap is explained");
     assert.deepEqual(await page.locator("#about-links a").evaluateAll(links => links.map(a => a.href)), [
       "https://abdymok.github.io/the-ladder/",
       "https://abdymok.github.io/40/articles/critical-infrastructure-damage.html",
       "https://abdymok.github.io/",
     ]);
-    assert.match(await page.locator("#about-figures").innerText(), /1,428 source observations.*760 deaths.*753 individual marks.*NOT_COMPUTED.*703/);
+    assert.match(await page.locator("#about-figures").innerText(), /1,537 source observations.*760 deaths.*753 individual marks.*NOT_COMPUTED.*703/);
     await page.screenshot({ path: "artifacts/black-square-" + test.name + "-about.png" });
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#about-layer").isHidden(), true, test.name + ": Escape closes About");
