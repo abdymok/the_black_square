@@ -26,7 +26,7 @@ try {
 
     await page.goto(url, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(
-      () => document.querySelectorAll("#field .mark").length === 2119,
+      () => document.querySelectorAll("#field .mark").length === 2291,
       null,
       { timeout: 45000 }
     );
@@ -43,7 +43,7 @@ try {
       firstMarkLabel: document.querySelector("#field .mark").getAttribute("aria-label"),
       first: document.querySelector("#field .mark").getBoundingClientRect().toJSON(),
       second: document.querySelectorAll("#field .mark")[1].getBoundingClientRect().toJSON(),
-      last: document.querySelectorAll("#field .mark")[2118].getBoundingClientRect().toJSON(),
+      last: document.querySelectorAll("#field .mark")[2290].getBoundingClientRect().toJSON(),
       field: document.getElementById("field").getBoundingClientRect().toJSON(),
       grid: (() => {
         const marks = Array.from(document.querySelectorAll("#field .mark"));
@@ -59,13 +59,13 @@ try {
       sequenceKinds: Array.from(document.querySelectorAll("#field .mark")).map(el => el.dataset.kind),
     }));
 
-    assert.equal(metrics.total, 2119, test.name + ": total mark count");
-    assert.equal(metrics.red, 691, test.name + ": red fatality symbols");
-    assert.equal(metrics.grey, 1428, test.name + ": grey source marks");
+    assert.equal(metrics.total, 2291, test.name + ": total mark count");
+    assert.equal(metrics.red, 754, test.name + ": red fatality symbols");
+    assert.equal(metrics.grey, 1537, test.name + ": grey source marks");
     assert.equal(metrics.scrollWidth <= metrics.width, true, test.name + ": horizontal overflow");
     assert.equal(metrics.scrollHeight <= metrics.height, true, test.name + ": vertical overflow");
-    assert.equal(metrics.label, "The Black Square, 2,119 marks", test.name + ": accessible label");
-    assert.equal(metrics.sequenceDates.length, 2119, test.name + ": every mark has a date");
+    assert.equal(metrics.label, "The Black Square, 2,291 marks", test.name + ": accessible label");
+    assert.equal(metrics.sequenceDates.length, 2291, test.name + ": every mark has a date");
     const khmelnytskyDate = await page.locator('#field .mark[data-record-id="obs-ua-khm-khmelnytsky-district-2026-12-05-residential-strike-01"]').getAttribute("data-date");
     assert.equal(khmelnytskyDate, "2026-12-05", test.name + ": embedded date in Khmelnytsky record");
     assert.equal(metrics.sequenceDates.every((date, i, dates) => i === 0 || dates[i - 1] <= date), true, test.name + ": one nondecreasing date sequence");
@@ -75,8 +75,8 @@ try {
     assert.equal(await page.locator("#field .mark").first().getAttribute("aria-label"), metrics.firstMarkLabel, test.name + ": first mark has its chronological accessible name");
     const firstFourDays = await page.locator("#field .mark").evaluateAll(marks => marks.filter(mark => mark.dataset.date >= "2026-10-01" && mark.dataset.date <= "2026-10-04").map(mark => ({ date: mark.dataset.date, kind: mark.dataset.kind })));
     assert.ok(firstFourDays.some(mark => mark.date === "2026-10-01" && mark.kind === "observation"), test.name + ": 1 October has source observations");
-    assert.ok(firstFourDays.every(mark => mark.kind === "observation"), test.name + ": 1–4 October contain no death marks");
-    assert.equal(await page.locator("#field .mark.red").first().getAttribute("data-date"), "2026-10-05", test.name + ": first death mark is dated 5 October");
+    assert.equal(firstFourDays.filter(mark => mark.kind === "unit").length, 10, test.name + ": 1–4 October contain the ten newly reconciled individual death marks");
+    assert.equal(await page.locator("#field .mark.red").first().getAttribute("data-date"), "2026-10-01", test.name + ": first death mark is dated 1 October");
     assert.equal(await page.locator("#field .mark").first().evaluate(el => el.tagName), "BUTTON", test.name + ": marks are native buttons");
     assert.equal(await page.locator("#field .mark").evaluateAll(marks => marks.every(mark => (mark.getAttribute("aria-label") || "").trim().length > 0)), true, test.name + ": every mark has an accessible name");
     assert.equal(await page.locator("#popup").getAttribute("aria-modal"), "true", test.name + ": record popup is modal");
@@ -124,12 +124,12 @@ try {
     if (test.touch) await firstDeath.tap();
     else await firstDeath.click();
     await page.waitForFunction(
-      () => document.getElementById("popup-note").textContent.includes("640")
+      () => document.getElementById("popup-note").textContent.includes("703")
     );
     const deathNote = await page.locator("#popup-note").innerText();
-    assert.match(deathNote, /697/);
-    assert.match(deathNote, /690 individual marks/);
-    assert.match(deathNote, /640 through 2026-12-23/);
+    assert.match(deathNote, /760/);
+    assert.match(deathNote, /753 individual marks/);
+    assert.match(deathNote, /703 through 2026-12-30/);
     const deathBody = await page.locator("#popup-body").innerText();
     assert.match(deathBody, /Public-minimum status: not supplied/, test.name + ": absent per-record public-minimum status is not invented");
     assert.ok((await page.locator("#popup-body a[href]").count()) > 0, "death record source links");
@@ -162,14 +162,14 @@ try {
     assert.equal(await page.locator("#about-dates").evaluate(el => el.nextElementSibling.id), "about-links", test.name + ": links immediately follow the dates");
     assert.match(await page.locator("#about").innerText(), /Military deaths are not counted/);
     assert.match(await page.locator("#about").innerText(), /92-day record closes/);
-    assert.match(await page.locator("#about").innerText(), /first death entered in the ledger is dated 5 October 2026/i, test.name + ": opening death date is explained");
-    assert.match(await page.locator("#about").innerText(), /no red squares for 1–4 October/i, test.name + ": opening date gap is explained");
+    assert.match(await page.locator("#about").innerText(), /first death entered in the ledger is dated 1 October 2026/i, test.name + ": opening death date is explained");
+    assert.match(await page.locator("#about").innerText(), /opening days include individual deaths/i, test.name + ": opening date gap is explained");
     assert.deepEqual(await page.locator("#about-links a").evaluateAll(links => links.map(a => a.href)), [
       "https://abdymok.github.io/the-ladder/",
       "https://abdymok.github.io/40/articles/critical-infrastructure-damage.html",
       "https://abdymok.github.io/",
     ]);
-    assert.match(await page.locator("#about-figures").innerText(), /1,428 source observations.*697 deaths.*690 individual marks.*NOT_COMPUTED.*640/);
+    assert.match(await page.locator("#about-figures").innerText(), /1,537 source observations.*760 deaths.*753 individual marks.*NOT_COMPUTED.*703/);
     await page.screenshot({ path: "artifacts/black-square-" + test.name + "-about.png" });
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#about-layer").isHidden(), true, test.name + ": Escape closes About");
